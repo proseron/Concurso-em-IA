@@ -11,6 +11,9 @@
   },
   "private": true,
   "dependencies": {
-    "@libsql/client": "^0.18.0"
+    "@libsql/client": "^0.18.0",
+    "@whiskeysockets/baileys": "^7.2.0",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4"
   }
 }

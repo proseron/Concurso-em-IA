@@ -44,6 +44,31 @@
   .topic button{font-size:.75rem;padding:4px 10px;border-radius:6px;border:0;background:var(--soft);color:var(--tx);cursor:pointer}
   .steps{display:flex;gap:6px;margin-bottom:14px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--bd)}.steps i.on{background:var(--p)}
   .disc{font-size:.78rem;color:var(--mut);margin-top:8px}
+  .rx-item{display:inline-flex;align-items:center;background:var(--soft);border-radius:8px;overflow:hidden;border:1px solid var(--bd)}
+  .rx-item.active{border-color:var(--p);box-shadow:0 0 0 2px #4f46e533}
+  .rx-item button{border:0;background:none;color:var(--tx);cursor:pointer;font-weight:600;font-size:.88rem;padding:9px 12px}
+  .rx-item button:hover{background:#4f46e51a}
+  .rx-item .rx-del{padding:9px 10px;color:var(--bad);border-left:1px solid var(--bd);font-size:.85rem}
+  .rx-item .rx-del:hover{background:#dc262622}
+  .rx-file-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .rx-file-row input[type=file]{flex:1;min-width:200px}
+  .rx-top{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+  .rx-top-row{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:.86rem}
+  .rx-top-row.miss{border-left:3px solid var(--bad)}
+  .rx-top-row.hit{border-left:3px solid var(--ok)}
+  .rx-qbadge{display:inline-block;background:var(--soft);color:var(--tx);border-radius:6px;padding:2px 7px;font-size:.76rem;font-weight:600;margin:2px 4px 2px 0}
+  .rx-tbl{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:8px}
+  .rx-tbl th,.rx-tbl td{text-align:left;padding:7px 8px;border-bottom:1px dashed var(--bd);vertical-align:top}
+  .rx-tbl th{font-size:.78rem;color:var(--mut);text-transform:uppercase}
+  .rx-flt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .rx-flt button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:5px 10px;font-size:.8rem;cursor:pointer;font-weight:600}
+  .rx-flt button.on{background:var(--p);color:#fff;border-color:var(--p)}
+  @media print{
+    nav,#auth,.no-print{display:none!important}
+    body{display:block;background:#fff;color:#000}
+    main{padding:0;max-width:none}
+    .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+  }
   @media(max-width:768px){
     body{grid-template-columns:1fr}
     nav{
@@ -76,6 +101,7 @@
   <button data-v="edital">Edital & Hacker da Banca</button>
   <button data-v="plan">Plano de estudos</button>
   <button data-v="raiox">🎯 Raio-X de Provas Reais</button>
+  <button data-v="wa">📱 WhatsApp & Validação</button>
   <button data-v="guide">Guia de estudo</button>
   <button data-v="sim">Simulados</button>
   <button data-v="fc">Flashcards</button>
@@ -93,28 +119,38 @@
 <section id="v-home">
   <div id="onb" class="card">
     <h1>Vamos configurar seu estudo</h1>
-    <p class="sub">Leva 1 minuto. Você poderá alterar depois.</p>
+    <p class="sub">Envie o edital e (opcionalmente, recomendado) as provas anteriores da banca — o sistema já cruza tudo e monta seu plano otimizado desde o início.</p>
     <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
     <div class="row">
-      <div><label>1. Horas disponíveis por dia</label><input id="oH" type="number" min="1" max="12" value="3"></div>
-      <div><label>3. Seu perfil</label>
+      <div><label>1. Horas por dia de estudo</label><input id="oH" type="number" min="1" max="14" value="3"></div>
+      <div><label>2. Seu perfil</label>
         <select id="oN"><option value="iniciante">Iniciante</option><option value="intermediario">Intermediário</option><option value="avancado">Avançado</option></select></div>
+      <div><label>3. Meta de pontuação (%)</label><input id="oMeta" type="number" min="50" max="100" value="90"></div>
+      <div><label>4. Data da prova (opcional)</label><input id="oDate" type="date"></div>
     </div>
-    <label>2. Edital do concurso (envie PDF/TXT ou cole o texto)</label>
+    <label>5. Edital do concurso (envie PDF/TXT ou cole o conteúdo programático)</label>
     <input type="file" id="oF" accept=".pdf,.txt">
     <textarea id="oT" placeholder="…ou cole aqui o conteúdo programático do cargo desejado"></textarea>
-    <button class="btn" id="bOnb">Analisar edital e criar meu plano</button>
-    <p class="disc" id="oSt"></p>
+    <label>6. Provas anteriores da banca (recomendado · PDF ou TXT · pode selecionar várias de uma vez)</label>
+    <div class="rx-file-row">
+      <input type="file" id="oProvas" accept=".pdf,.txt" multiple>
+      <button type="button" class="btn sec hidden" id="btnClearOProvas" style="margin:0;color:var(--bad)">✕ Remover prova(s)</button>
+    </div>
+    <p class="disc">Anexar 1 ou mais provas reais aqui faz a IA cruzar as questões com o edital e já criar o plano calibrado por incidência real, Camadas C1/C2/C3 e Ciclo de 5 matérias.</p>
+    <button class="btn" id="bOnb">Analisar edital + provas e criar meu plano</button>
+    <p class="disc" id="oSt" style="font-weight:600;color:var(--p)"></p>
   </div>
   <div id="dash" class="hidden">
     <h1>Seu painel</h1><p class="sub" id="dSub"></p>
     <div class="stats">
+      <div class="stat"><b id="sProj" style="color:var(--p)">0%</b>Nota Projetada</div>
       <div class="stat"><b id="sProg" style="color:var(--ok)">0%</b>Plano Estudado</div>
       <div class="stat"><b id="sAns">0</b>Questões respondidas</div>
       <div class="stat"><b id="sAcc">0%</b>Acerto geral</div>
       <div class="stat"><b id="sCards">0</b>Flashcards</div>
       <div class="stat"><b id="sDue">0</b>Revisar hoje</div>
     </div>
+    <div id="studyNowBox" style="margin-top:16px"></div>
     <div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">Desempenho por matéria</h3><div id="bySubj"></div></div>
     <button class="btn sec" id="bRedo">Configurar outro concurso</button>
   </div>
@@ -140,22 +176,26 @@
   <p class="sub">Audite a taxa de acerto e cobertura do seu plano de estudos contra cadernos de provas reais anteriores.</p>
 
   <div class="card">
-    <h3>Auditorias Pré-Carregadas:</h3>
-    <p class="disc" style="margin-bottom:12px">Veja o confronto com as últimas provas oficiais de Delegado de Polícia do Cebraspe:</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn sec" id="btnRxSE">📊 PC/SE 2018 (Cebraspe · 150 itens)</button>
-      <button class="btn sec" id="btnRxAL">📊 PC/AL 2022 (Cebraspe · 120 itens)</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+      <h3>Provas Salvas para Auditoria:</h3>
+      <button class="btn sec hidden" id="btnRxClearAll" style="margin:0;padding:6px 12px;font-size:.8rem;color:var(--bad)">🗑️ Remover todas</button>
     </div>
+    <p class="disc" style="margin-top:0;margin-bottom:12px">Clique em uma prova para ver o confronto ou clique no ✕ para removê-la:</p>
+    <div id="rxList" style="display:flex;gap:10px;flex-wrap:wrap"></div>
     <div style="margin-top:16px;border-top:1px dashed var(--bd);padding-top:16px">
-      <h3>Auditar Outra Prova Anterior:</h3>
-      <p class="disc">Envie o PDF de qualquer caderno de prova oficial para a IA confrontar com seu plano:</p>
-      <label>Arquivo da Prova (PDF ou TXT)</label>
-      <input type="file" id="rxFile" accept=".pdf,.txt">
-      <button class="btn" id="btnRxCustom">Analisar Cobertura da Prova com IA</button>
+      <h3>Auditar Nova(s) Prova(s) Anterior(es):</h3>
+      <p class="disc">Envie 1 ou vários PDFs/TXTs de provas oficiais da banca (quanto mais provas enviar, mais preciso fica o ranking real de cobrança):</p>
+      <label>Arquivos das Provas (PDF ou TXT — pode selecionar vários de uma vez)</label>
+      <div class="rx-file-row">
+        <input type="file" id="rxFile" accept=".pdf,.txt" multiple>
+        <button type="button" class="btn sec hidden" id="btnRxClearFile" style="margin:0;color:var(--bad)">✕ Remover arquivo(s)</button>
+      </div>
+      <button class="btn" id="btnRxCustom">Analisar Cobertura da(s) Prova(s) com IA</button>
       <p class="disc" id="rxStatus" style="font-weight:600;color:var(--p);margin-top:6px"></p>
     </div>
   </div>
 
+  <div id="rxConsolidado" class="hidden"></div>
   <div id="rxResult" class="hidden"></div>
 </section>
 
@@ -233,6 +273,97 @@
   </div>
 </section>
 
+<!-- WHATSAPP & VALIDAÇÃO POR TÓPICO -->
+<section id="v-wa" class="hidden">
+  <h1>📱 WhatsApp & Validação Contínua</h1>
+  <p class="sub">Ao marcar um tópico como estudado no Plano de Estudos, o sistema envia questões de prova ao longo do dia no seu WhatsApp para validar se você atingiu sua meta (ex.: 90% em 20 questões).</p>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div>
+        <h3 style="margin:0">1. Conexão com WhatsApp</h3>
+        <p id="waConnStatus" class="disc" style="margin:4px 0 0;font-weight:600">Verificando status...</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn" id="btnWaConn" style="margin:0">🔗 Conectar WhatsApp (QR Code)</button>
+        <button type="button" class="btn sec hidden" id="btnWaDisc" style="margin:0;color:var(--bad)">🔌 Desconectar</button>
+      </div>
+    </div>
+    <div id="waQrBox" class="hidden" style="margin-top:14px;text-align:center;padding:16px;background:var(--bg);border-radius:10px;border:1px dashed var(--bd)">
+      <p style="font-weight:600;margin-bottom:10px">Escaneie no celular: WhatsApp → Aparelhos conectados → Conectar aparelho</p>
+      <img id="waQrImg" alt="QR Code WhatsApp" style="background:#fff;padding:10px;border-radius:10px;max-width:260px">
+    </div>
+    <p class="disc" style="margin-top:10px">Comandos que você pode enviar no WhatsApp a qualquer hora: <b>MAIS</b> (próxima questão agora), <b>STATUS</b> (seu % por tópico), <b>PAUSAR</b> e <b>RETOMAR</b>.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:8px">2. Configurações dos Envios Automáticos</h3>
+    <div class="row">
+      <div>
+        <label>Envios automáticos ao longo do dia</label>
+        <select id="waEnabled">
+          <option value="1">✅ Ativado</option>
+          <option value="0">⏸️ Pausado</option>
+        </select>
+      </div>
+      <div>
+        <label>WhatsApp destino (opcional — vazio = seu próprio número)</label>
+        <input id="waPhone" placeholder="Ex: 5571999999999 (ou deixe vazio)">
+      </div>
+      <div>
+        <label>Questões por tópico para validar</label>
+        <input id="waMetaQ" type="number" min="5" max="100" value="20">
+      </div>
+      <div>
+        <label>Meta de acerto no tópico (%)</label>
+        <input id="waMetaPct" type="number" min="50" max="100" value="90">
+      </div>
+      <div>
+        <label>Intervalo entre envios (minutos)</label>
+        <input id="waInterval" type="number" min="5" max="480" value="30">
+      </div>
+      <div>
+        <label>Janela de horário (Início / Fim)</label>
+        <div style="display:flex;gap:8px">
+          <input id="waStartH" type="number" min="0" max="23" value="8" title="Hora inicial">
+          <input id="waEndH" type="number" min="1" max="24" value="21" title="Hora final">
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button type="button" class="btn" id="btnWaSave" style="margin:0">💾 Salvar configurações</button>
+      <button type="button" class="btn sec" id="btnWaTest" style="margin:0">📤 Enviar 1 questão agora</button>
+    </div>
+    <p class="disc" id="waMsg" style="font-weight:600;color:var(--p)"></p>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <div>
+        <h3 style="margin:0">3. 📊 Fila de Validação & Domínio por Tópico</h3>
+        <p class="disc" style="margin:4px 0 0">Cada tópico marcado como estudado no <b>Plano de estudos</b> entra automaticamente aqui.</p>
+      </div>
+      <button type="button" class="btn sec" id="btnWaRefresh" style="margin:0;padding:6px 12px;font-size:.82rem">🔄 Atualizar</button>
+    </div>
+    <div id="waMasteryList"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <div>
+        <h3 style="margin:0">4. 📝 Histórico de Questões & Caderno de Erros</h3>
+        <p class="disc" style="margin:4px 0 0">Veja cada pergunta respondida no WhatsApp, o que você marcou, o gabarito e o comentário.</p>
+      </div>
+    </div>
+    <div class="rx-flt" id="waHistFlt">
+      <button type="button" data-f="all" class="on">Todas</button>
+      <button type="button" data-f="err">❌ Caderno de Erros</button>
+      <button type="button" data-f="ok">✅ Acertos</button>
+    </div>
+    <div id="waHistoryList"></div>
+  </div>
+</section>
+
 <!-- CONFIG -->
 <section id="v-cfg" class="hidden">
   <h1>Configurações</h1>
@@ -262,11 +393,15 @@ const store = {
   get:(k,d)=>cache[k]!==undefined?cache[k]:d,
   set:(k,v)=>{cache[k]=v; api('PUT','/api/kv/'+k,{v}).catch(e=>console.warn('Falha ao salvar',k,e.message))}
 };
-let cfg,cards,stats,prof,done;   // prof = {horas,nivel,edital,analise}, done = { "Mat||Top": true }
+let cfg,cards,stats,prof,done,raiox,planos,waCfg,masteryList=[];   // prof = {horas,nivel,edital,analise}, done = { "Mat||Top": true }
 function loadState(){
   cfg = store.get('cfg',{key:'',model:'gemini-3.5-flash-lite'});
   cards = store.get('cards',[]); stats = store.get('stats',{}); prof = store.get('prof',null);
   done = store.get('done', {});
+  const savedRx = store.get('raiox', null);
+  raiox = Array.isArray(savedRx) ? savedRx : defaultRaioX();
+  planos = store.get('planos', []);
+  waCfg = store.get('wa', { enabled: true, phone: '', startHour: 8, endHour: 21, intervalMin: 30, metaQuestoes: 20, metaPct: 90 });
   $('key').value=cfg.key; $('model').value=cfg.model;
   document.body.classList.toggle('dark',!!store.get('dark',false));
 }
@@ -278,6 +413,7 @@ async function boot(){
   if(!TOKEN){ $('auth').classList.remove('hidden'); return; }
   try{
     const d=await api('GET','/api/state'); Object.assign(cache,d.state); loadState();
+    loadMastery().catch(()=>{});
     $('who').textContent='👤 '+d.user.nome; $('auth').classList.add('hidden'); home();
   }catch{ TOKEN=''; localStorage.removeItem('ea_token'); $('auth').classList.remove('hidden'); }
 }
@@ -298,19 +434,67 @@ const esc = s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'
 function go(v){
   document.querySelectorAll('nav button[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+v));
-  ({home:home,edital:renderHack,plan:renderPlan,raiox:renderRaioX,fc:studyFc,sim:fillMats})[v]?.();
+  ({home:home,edital:renderHack,plan:renderPlan,raiox:renderRaioX,wa:renderWa,fc:studyFc,sim:fillMats})[v]?.();
 }
 document.querySelectorAll('nav button[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
 /* ---------- IA ---------- */
+function parseAiJson(raw){
+  let s = String(raw||'').trim();
+  s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+  try { return JSON.parse(s); } catch {}
+  // Remove vírgulas sobrando antes de ] ou } (ex: { ... }, ])
+  let fixed = s.replace(/,\s*([}\]])/g, '$1');
+  try { return JSON.parse(fixed); } catch {}
+  // Tenta extrair apenas o primeiro bloco JSON válido {...} ou [...]
+  const firstObj = fixed.indexOf('{'), firstArr = fixed.indexOf('[');
+  const start = (firstArr !== -1 && (firstObj === -1 || firstArr < firstObj)) ? firstArr : firstObj;
+  const end = start === firstArr ? fixed.lastIndexOf(']') : fixed.lastIndexOf('}');
+  if(start !== -1 && end > start){
+    const slice = fixed.slice(start, end + 1).replace(/,\s*([}\]])/g, '$1');
+    return JSON.parse(slice);
+  }
+  return JSON.parse(fixed);
+}
+
 async function ai(prompt,json=false){
   if(!cfg.key) throw new Error('Configure sua chave da API em Configurações.');
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${cfg.key}`,{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:json?{responseMimeType:'application/json'}:{}})});
-  const d=await r.json(); if(!r.ok) throw new Error(d.error?.message||'Erro na API');
-  const t=d.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
-  return json?JSON.parse(t):t;
+  const fallbacks = [cfg.model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']
+    .filter((m,i,a)=>m && a.indexOf(m)===i);
+  const body = JSON.stringify({
+    contents:[{parts:[{text:prompt}]}],
+    generationConfig:json?{responseMimeType:'application/json'}:{}
+  });
+  let lastErr = 'Erro na API';
+  for(const model of fallbacks){
+    for(let attempt=0; attempt<2; attempt++){
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${cfg.key}`,{
+        method:'POST',headers:{'Content-Type':'application/json'},body
+      });
+      const d=await r.json().catch(()=>({}));
+      if(r.ok){
+        const raw=d.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
+        if(!json) return raw;
+        try {
+          return parseAiJson(raw);
+        } catch(parseErr) {
+          lastErr = 'A IA retornou JSON incompleto/inválido: ' + parseErr.message;
+          if(attempt===0){ await new Promise(ok=>setTimeout(ok, 1500)); continue; }
+          break; // tenta próximo modelo
+        }
+      }
+      lastErr = d.error?.message || `Erro ${r.status} na API`;
+      const transient = r.status===503 || r.status===429 || r.status===500 || /high demand|overloaded|unavailable/i.test(lastErr);
+      const notFound = r.status===404 || /not found/i.test(lastErr);
+      if(notFound) break; // tenta próximo modelo
+      if(transient){
+        if(attempt===0){ await new Promise(ok=>setTimeout(ok, 2500)); continue; }
+        break; // tenta próximo modelo
+      }
+      throw new Error(lastErr);
+    }
+  }
+  throw new Error(lastErr);
 }
 async function run(btn,fn){const o=btn.textContent;btn.disabled=true;btn.textContent='Processando...';
   try{await fn()}catch(e){alert(e.message)}finally{btn.disabled=false;btn.textContent=o}}
@@ -328,20 +512,90 @@ async function readFile(f){
   return await f.text();
 }
 
-/* ---------- onboarding + hacker da banca ---------- */
-$('bOnb').onclick=e=>run(e.target,async()=>{
-  $('oSt').textContent='Lendo arquivo do edital completo...';
-  let ed=($('oT').value+'\n'+await readFile($('oF').files[0])).trim();
-  if(ed.length<30) throw new Error('Envie o edital (PDF/TXT) ou cole o conteúdo programático.');
-  ed=ed.slice(0,350000); $('oSt').textContent='Analisando edital completo e todas as disciplinas com IA...';
-  const a=await ai(`Você é um analista sênior especialista em editais de concursos públicos de alta complexidade (carreiras jurídicas e policiais: Delegado de Polícia, Promotoria, Magistratura, etc.).
-Analise MINUCIOSAMENTE todo o edital abaixo, dando total atenção à seção de OBJETOS DE AVALIAÇÃO / CONTEÚDO PROGRAMÁTICO.
+/* ---------- onboarding + auditoria inicial de provas ---------- */
+$('oProvas').onchange = () => {
+  $('btnClearOProvas').classList.toggle('hidden', !$('oProvas').files.length);
+};
+$('btnClearOProvas').onclick = () => {
+  $('oProvas').value = '';
+  $('btnClearOProvas').classList.add('hidden');
+};
 
-SUAS INSTRUÇÕES OBRIGATÓRIAS:
+async function auditExamFile(f, statusEl, prefix = ''){
+  if(statusEl) statusEl.textContent = `${prefix}Lendo "${f.name}"...`;
+  const txt = (await readFile(f)).slice(0, 300000);
+  if(txt.length < 50) throw new Error(`Não foi possível extrair o texto da prova "${f.name}".`);
+  if(statusEl) statusEl.textContent = `${prefix}Auditando questões de "${f.name}" com IA...`;
+  ensureCanonicalTopicIds(prof, false);
+  const planoTxt = (prof?.analise?.materias||[]).map(m => `${m.nome} (peso: ${m.peso}%):\n` + m.topicos.map(t => `  - [${t.id||'T'}] ${t.nome}`).join('\n')).join('\n');
+  const rep = await ai(`Você é um auditor e examinador sênior de concursos públicos.
+Analise o caderno de prova oficial abaixo e compare CADA questão/item da prova com os tópicos do plano de estudos do aluno.
+IMPORTANTE: O objetivo é medir QUANTO DA PROVA foi coberto pelos tópicos do plano de estudos (e NÃO se todo o plano caiu na prova).
+Para cada disciplina presente na prova, agrupe as questões por tópico e indique EXATAMENTE:
+- "topicId": o ID exato entre colchetes do plano de estudos (ex: "M1-T2"), ou "" se for fora do plano;
+- "topicoPlano": o nome EXATO do respectivo tópico do plano de estudos (ou "Fora do plano");
+- "assuntoProva": o assunto específico cobrado naquelas questões;
+- "subpadroes": COMO a banca cobrou (artigos de lei, súmulas, jurisprudência ou pegadinha específica usada nessas questões);
+- "questoes": os números reais das questões/itens da prova (ex: ["1", "2", "15"]).
+
+PLANO DE ESTUDOS DO ALUNO:
+${planoTxt||'Ainda sem plano cadastrado — extraia todas as disciplinas, tópicos e questões da prova.'}
+
+CADERNO DE PROVA OFICIAL:
+${txt}
+
+Responda ESTRITAMENTE em formato JSON:
+{
+  "banca": "Nome da Banca",
+  "cargo": "Nome do Cargo",
+  "totalItens": 120,
+  "itensCobertos": 100,
+  "coberturaPct": 83.3,
+  "resumo": "Veredito da aderência do plano à prova...",
+  "disciplinas": [
+    {
+      "nome": "Nome da Matéria",
+      "itens": 15,
+      "pct": 100,
+      "status": "100% Coberto",
+      "detalhes": "Resumo dos assuntos cobrados na prova...",
+      "topicos": [
+        {
+          "topicId": "M1-T2",
+          "topicoPlano": "Nome exato do tópico do plano (ou 'Fora do plano')",
+          "assuntoProva": "Assunto cobrado nessas questões",
+          "subpadroes": "Como a banca cobrou (artigos, súmulas, pegadinhas)",
+          "coberto": true,
+          "questoes": ["1", "2", "5"]
+        }
+      ]
+    }
+  ],
+  "pontosCegos": [
+    "Tópicos ou disciplinas cobrados na prova que não estavam previstos no plano inicial (com os números das questões)"
+  ]
+}`, true);
+  return {
+    ...rep,
+    id: 'rx_' + Date.now() + '_' + Math.floor(Math.random()*1000),
+    label: `${rep.cargo || f.name.replace(/\.(pdf|txt)$/i,'')} (${rep.banca || 'Prova'} · ${rep.totalItens || '?'} itens)`
+  };
+}
+
+$('bOnb').onclick=e=>run(e.target,async()=>{
+  try{
+    $('oSt').textContent='Lendo arquivo do edital completo...';
+    let ed=($('oT').value+'\n'+await readFile($('oF').files[0])).trim();
+    if(ed.length<30) throw new Error('Envie o edital (PDF/TXT) ou cole o conteúdo programático.');
+    ed=ed.slice(0,350000); $('oSt').textContent='Passo 1/2 — Analisando edital completo e verticalizando todas as disciplinas...';
+    const a=await ai(`Você é um analista sênior especialista em editais de concursos públicos de alta complexidade (carreiras jurídicas e policiais: Delegado de Polícia, Promotoria, Magistratura, etc.).
+Analise MINUCIOSAMENTE todo o edital abaixo, dando total atenção à seção de OBJETOS DE AVALIAÇÃO / CONTEÚDO PROGRAMÁTICO (geralmente nos anexos ou parte final do edital).
+
+SUAS INSTRUÇÕES OBRIGATÓRIAS (META: COBERTURA COMPLETA PARA 90%+ DA PROVA):
 1. Identifique o cargo e a banca examinadora.
-2. Identifique e extraia TODAS as matérias/disciplinas que constam no conteúdo programático do edital (ex: Direito Penal, Direito Processual Penal, Direito Constitucional, Direito Administrativo, Legislação Especial/Extravagante, Criminologia, Medicina Legal, Direito Civil, Direito Empresarial, Direito Processual Civil, Direito Ambiental, Direito Eleitoral, Direito Tributário, Língua Portuguesa, Legislação Específica da PC, Conhecimentos Regionais, etc.). NÃO omita nenhuma matéria cobrada no edital!
-3. Estime o peso percentual (%) de cada disciplina na prova com base na relevância para o cargo (a soma dos pesos deve totalizar aproximadamente 100%).
-4. Para CADA matéria, liste os principais tópicos e eixos temáticos cobrados no edital (liste os tópicos reais e essenciais de cada matéria), classificando com incidência (alta/media/baixa) e dificuldade (facil/medio/dificil).
+2. Identifique e extraia 100% das matérias/disciplinas que constam no conteúdo programático do edital — INCLUINDO matérias menores, legislação estadual/local (ex: Estatuto da Igualdade Racial, Processo Administrativo Estadual, Leis Orgânicas), Direito Processual Civil, Direito Tributário, Direito Ambiental, Direito Civil/Empresarial, Medicina Legal, Criminologia, Legislação Extravagante, etc. NÃO omita NENHUMA matéria do edital!
+3. Estime o peso percentual (%) de cada disciplina na prova com base na quantidade de questões prevista no edital ou na relevância para o cargo (a soma dos pesos deve totalizar aproximadamente 100%).
+4. Para CADA matéria, faça a verticalização completa listando TODOS os tópicos e subtópicos reais cobrados no conteúdo programático do edital (não resuma demais e não omita subtópicos importantes como crime impossível, absolvição sumária, CTB, falência/recuperação judicial, licitações, etc.), classificando cada um com incidência (alta/media/baixa) e dificuldade (facil/medio/dificil).
 5. Liste as principais pegadinhas e estilo de cobrança característicos dessa banca examinadora.
 
 Responda ESTRITAMENTE em formato JSON:
@@ -349,12 +603,81 @@ Responda ESTRITAMENTE em formato JSON:
 
 EDITAL:
 ${ed}`,true);
-  prof={horas:+$('oH').value,nivel:$('oN').value,edital:ed.slice(0,3000),analise:a};
-  store.set('prof',prof); $('oSt').textContent=''; go('edital');
+    prof={
+      horas: Math.max(1, +$('oH').value || 3),
+      nivel: $('oN').value,
+      meta: Math.min(100, Math.max(50, +$('oMeta').value || 90)),
+      dataProva: $('oDate').value || '',
+      modo: 'auto',
+      formato: 'ciclo',
+      cicloN: 5,
+      edital: ed.slice(0, 3000),
+      analise: a
+    };
+    ensureCanonicalTopicIds(prof, false);
+    store.set('prof', prof);
+
+    // Passo 2: se o usuário anexou provas anteriores, já audita todas e calibra o plano automaticamente!
+    const examFiles = [...$('oProvas').files];
+    if(examFiles.length){
+      // Remove os exemplos pré-carregados de Delegado SE/AL para não misturar com as provas reais do usuário
+      raiox = (raiox||[]).filter(r => !String(r.id||'').startsWith('preset_'));
+      for(let idx=0; idx<examFiles.length; idx++){
+        const pref = `Passo 2/2 · Prova ${idx+1}/${examFiles.length} — `;
+        const entry = await auditExamFile(examFiles[idx], $('oSt'), pref);
+        raiox = [entry, ...raiox];
+        store.set('raiox', raiox);
+        // Incorpora silenciosamente eventuais pontos cegos da prova no plano para garantir cobertura 90%+
+        mergeBlindSpotsSilently(entry);
+      }
+      ensureCanonicalTopicIds(prof, false);
+      store.set('prof', prof);
+      $('oProvas').value = '';
+      $('btnClearOProvas').classList.add('hidden');
+    }
+    go('plan');
+  } finally {
+    $('oSt').textContent='';
+  }
 });
+
+function mergeBlindSpotsSilently(rep){
+  if(!prof || !prof.analise) return;
+  const mats = prof.analise.materias || (prof.analise.materias = []);
+  (rep.disciplinas||[]).forEach(d=>{
+    const missed = (d.topicos||[]).filter(t => !t.coberto);
+    if(!missed.length) return;
+    let mat = mats.find(m => normTxt(m.nome) === normTxt(d.nome));
+    if(!mat){
+      const estPeso = Math.max(2, Math.round(((d.itens||1) / (rep.totalItens||100)) * 100));
+      mat = { nome: d.nome, peso: estPeso, topicos: [] };
+      mats.push(mat);
+    }
+    missed.forEach(t=>{
+      const nomeTop = (t.assuntoProva && t.assuntoProva.trim()) || (t.topicoPlano && !/fora do plano/i.test(t.topicoPlano) ? t.topicoPlano.trim() : '');
+      if(!nomeTop) return;
+      if(!mat.topicos.some(x => normTxt(x.nome) === normTxt(nomeTop))){
+        mat.topicos.push({ nome: nomeTop, incidencia: 'alta', dificuldade: 'medio' });
+      }
+    });
+  });
+}
+
+function ensureCanonicalTopicIds(p, persist = true){
+  if(!p || !p.analise || !Array.isArray(p.analise.materias)) return;
+  let changed = false;
+  p.analise.materias.forEach((m, mi) => {
+    (m.topicos||[]).forEach((t, ti) => {
+      if(!t.id){ t.id = `M${mi+1}-T${ti+1}`; changed = true; }
+    });
+  });
+  if(changed && persist) store.set('prof', p);
+}
+
 function home(){
   const has=!!prof; $('onb').classList.toggle('hidden',has); $('dash').classList.toggle('hidden',!has);
   if(!has) return;
+  ensureCanonicalTopicIds(prof, true);
   $('dSub').textContent=`${prof.analise.cargo||'Seu concurso'} · ${prof.analise.banca||''} · ${prof.horas}h/dia · ${prof.nivel}`;
   let ok=0,tot=0; Object.values(stats).forEach(s=>{ok+=s.ok;tot+=s.total});
   $('sAns').textContent=tot; $('sAcc').textContent=tot?Math.round(ok/tot*100)+'%':'0%';
@@ -364,6 +687,50 @@ function home(){
   const doneCount=allT.filter(k=>done&&done[k]).length;
   const donePct=allT.length?Math.round((doneCount/allT.length)*100):0;
   if($('sProg')) $('sProg').textContent=donePct+'%';
+
+  const eng = computeStudyEngine();
+  if($('sProj')) $('sProj').textContent = eng.notaProjetada.toFixed(1) + '%';
+  const box = $('studyNowBox');
+  if(box && eng.allTopics.length){
+    const pctBar = Math.min(100, Math.round((eng.notaProjetada / Math.max(1, eng.meta)) * 100));
+    box.innerHTML = `
+      <div class="card" style="border-left:4px solid var(--p)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+          <h3 style="margin:0">🎯 Estude Isso Agora (Maior Ganho de Pontos/Hora)</h3>
+          <b>Nota Projetada: <span style="color:var(--p)">${eng.notaProjetada.toFixed(1)}%</span> · Meta: ${eng.meta}% ${eng.gapMeta>0?`(faltam +${eng.gapMeta.toFixed(1)} pts)`:'🏆 Meta atingida!'}</b>
+        </div>
+        <div class="bar" style="height:10px;margin:8px 0 12px"><i style="width:${pctBar}%;background:${eng.gapMeta<=0?'var(--ok)':'var(--p)'}"></i></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${eng.topNext.map((t, idx) => {
+            const cLbl = t.camada===1 ? '🔥 Camada 1 · Núcleo Duro' : (t.camada===2 ? '🎯 Camada 2 · Fecha Meta' : '✂️ Camada 3 · Cauda Longa');
+            const motivo = [
+              `+${t.ganhoPotencial.toFixed(1)} pts potenciais`,
+              t.rxQ ? `${t.rxQ}q em ${t.rxP} prova(s)` : `peso ${t.peso}% no edital`,
+              t.mast && t.mast.respondidas ? `${Math.round(t.mast.acertos/t.mast.respondidas*100)}% no WhatsApp (${t.mast.respondidas}/${t.mast.meta_questoes})` : (done && done[t.m+'||'+t.t] ? 'estudado, falta validar' : 'não estudado')
+            ].join(' · ');
+            return `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--bd)">
+                <div>
+                  <b>#${idx+1} ${esc(t.m)}</b> → ${esc(t.t)}
+                  <span class="tag ${t.camada===1?'alta':(t.camada===2?'media':'baixa')}">${cLbl}</span>
+                  <div class="disc" style="margin:3px 0 0">${esc(motivo)}</div>
+                </div>
+                <button type="button" class="btn" data-go-study="${esc(t.m+'||'+t.t)}" style="margin:0;padding:7px 12px;font-size:.8rem">📖 Estudar agora</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+    box.querySelectorAll('[data-go-study]').forEach(b => {
+      b.onclick = () => {
+        const [, top] = b.dataset.goStudy.split('||');
+        $('gIn').value = top;
+        go('guide');
+        $('bGuide').click();
+      };
+    });
+  }
 
   $('bySubj').innerHTML=Object.entries(stats).map(([m,s])=>{const p=Math.round(s.ok/s.total*100);
     return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${esc(m)}</span><span>${p}% (${s.ok}/${s.total})</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('')||'<p class="sub">Faça simulados para ver sua evolução.</p>';
@@ -384,38 +751,430 @@ function renderHack(){
   $('hkOut').querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>{$('gIn').value=b.dataset.t;go('guide')});
 }
 
+/* ---------- estatísticas consolidadas do Raio-X (multi-provas) ---------- */
+function normTxt(s){
+  return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+}
+function buildRaioXStats(){
+  const list = Array.isArray(raiox) ? raiox : [];
+  const structured = list.filter(r => (r.disciplinas||[]).some(d => Array.isArray(d.topicos) && d.topicos.length));
+  const agg = new Map();
+  const byId = new Map();
+  const byTopic = new Map();
+  let totalQ = 0;
+
+  structured.forEach((rep, idx) => {
+    const examKey = rep.id || ('ex_' + idx);
+    (rep.disciplinas||[]).forEach(d => {
+      (d.topicos||[]).forEach(t => {
+        const qs = Array.isArray(t.questoes) ? t.questoes : (t.questoes ? [t.questoes] : []);
+        const qCount = Math.max(1, qs.length);
+        totalQ += qCount;
+        const nomeTop = (t.topicoPlano && !/fora do plano/i.test(t.topicoPlano)) ? t.topicoPlano.trim() : (t.assuntoProva || 'Sem nome').trim();
+        const dnaItem = [t.assuntoProva, t.subpadroes].filter(Boolean).join(' — ');
+        const k = normTxt(d.nome) + '||' + normTxt(nomeTop);
+        if(!agg.has(k)) agg.set(k, { id: t.topicId||'', disciplina: d.nome, topico: nomeTop, questoes: 0, exams: new Set(), coberto: !!t.coberto, dna: [] });
+        const cur = agg.get(k);
+        cur.questoes += qCount;
+        cur.exams.add(examKey);
+        if(t.coberto) cur.coberto = true;
+        if(t.topicId && !cur.id) cur.id = t.topicId;
+        if(dnaItem && !cur.dna.includes(dnaItem)) cur.dna.push(dnaItem);
+
+        const tk = normTxt(nomeTop);
+        if(!byTopic.has(tk)) byTopic.set(tk, { questoes: 0, exams: new Set(), dna: [] });
+        byTopic.get(tk).questoes += qCount;
+        byTopic.get(tk).exams.add(examKey);
+        if(dnaItem && !byTopic.get(tk).dna.includes(dnaItem)) byTopic.get(tk).dna.push(dnaItem);
+      });
+    });
+  });
+
+  const examCount = structured.length;
+  const ranking = [...agg.values()].map(x => ({
+    id: x.id,
+    disciplina: x.disciplina,
+    topico: x.topico,
+    questoes: x.questoes,
+    provas: x.exams.size,
+    pctProvas: examCount ? Math.round((x.exams.size / examCount) * 100) : 0,
+    coberto: x.coberto,
+    dna: x.dna
+  })).sort((a,b) => b.questoes - a.questoes || b.provas - a.provas);
+
+  const byKey = new Map();
+  ranking.forEach(r => {
+    byKey.set(normTxt(r.disciplina) + '||' + normTxt(r.topico), r);
+    if(r.id) byId.set(r.id, r);
+  });
+  const byTopicFlat = new Map();
+  byTopic.forEach((v, k) => byTopicFlat.set(k, { questoes: v.questoes, provas: v.exams.size, dna: v.dna }));
+
+  return { examCount, totalQ, ranking, byId, byKey, byTopic: byTopicFlat };
+}
+
+/* ---------- Motor de 3 Camadas + Nota Projetada + Ganho Marginal/Hora ---------- */
+function computeStudyEngine(){
+  if(!prof || !prof.analise || !Array.isArray(prof.analise.materias)) {
+    return { allTopics: [], notaProjetada: 0, meta: 90, gapMeta: 90, topNext: [], rxSt: buildRaioXStats() };
+  }
+  ensureCanonicalTopicIds(prof, false);
+  const ms = prof.analise.materias;
+  const totPeso = ms.reduce((s,m)=>s+(Number(m.peso)||1), 0) || 1;
+  const H = Math.max(1, +prof.horas || 3);
+  const meta = Math.min(100, Math.max(50, +prof.meta || 90));
+  const rxSt = buildRaioXStats();
+  const baseInc = { alta: 3, media: 2, baixa: 1 };
+  const fd = { facil: .8, medio: 1, dificil: 1.3 };
+  const mMap = new Map((masteryList||[]).map(x => [normTxt(x.materia)+'||'+normTxt(x.topico), x]));
+
+  // Peso real híbrido: quanto mais provas no Raio-X, maior o peso da evidência real (até 85%)
+  const alpha = Math.min(0.85, rxSt.examCount * 0.25);
+
+  let raw = ms.flatMap(m => {
+    const tops = m.topicos || [];
+    const sumIncMat = tops.reduce((s,t)=>s+(baseInc[t.incidencia]||2), 0) || 1;
+    const subjStat = stats && stats[m.nome];
+    const accSubj = subjStat && subjStat.total ? (subjStat.ok / subjStat.total) : null;
+    const errFactor = accSubj === null ? 1 : (1.25 - 0.65 * accSubj);
+
+    return tops.map(t => {
+      const rxMatch = (t.id && rxSt.byId.get(t.id))
+        || rxSt.byKey.get(normTxt(m.nome) + '||' + normTxt(t.nome))
+        || rxSt.byTopic.get(normTxt(t.nome))
+        || null;
+      const rxQ = rxMatch ? rxMatch.questoes : 0;
+      const rxP = rxMatch ? rxMatch.provas : 0;
+      const dna = rxMatch ? (rxMatch.dna || []) : [];
+      const mast = mMap.get(normTxt(m.nome) + '||' + normTxt(t.nome)) || null;
+
+      // Participação estimada no edital (%) + participação real nas provas (%)
+      const editalShare = ((Number(m.peso)||1) / totPeso) * 100 * ((baseInc[t.incidencia]||2) / sumIncMat);
+      const rxShare = rxSt.totalQ > 0 ? (rxQ / rxSt.totalQ) * 100 : editalShare;
+      const pesoRealRaw = (1 - alpha) * editalShare + alpha * rxShare;
+
+      // Domínio medido (0 a 1)
+      let dominio = 0;
+      if(mast && mast.respondidas > 0){
+        const acc = mast.acertos / mast.respondidas;
+        const conf = Math.min(1, mast.respondidas / Math.max(1, mast.meta_questoes));
+        dominio = acc * (0.45 + 0.55 * conf);
+      } else if(done && done[m.nome + '||' + t.nome]){
+        dominio = 0.55; // estudado, mas ainda não validado com questões
+      }
+
+      const h = Math.max(.5, +(H*(Number(m.peso)||1)/totPeso*2*(fd[t.dificuldade]||1)).toFixed(1));
+      const mastFactor = !mast ? 1 : (mast.status === 'critico' ? 1.8 : (mast.status === 'reforco' ? 1.35 : (mast.status === 'dominado' ? 0.45 : 1)));
+      const roi = ((rxQ * 4 + rxP * 5) + ((baseInc[t.incidencia]||2) * ((Number(m.peso)||1) / 10 + 1))) * errFactor * mastFactor;
+
+      return { id: t.id, m: m.nome, t: t.nome, inc: t.incidencia || 'media', peso: Number(m.peso)||1, h, rxQ, rxP, dna, mast, dominio, pesoRealRaw, roi };
+    });
+  });
+
+  // Normaliza pesoReal para somar exatamente 100 pontos da prova
+  const sumRaw = raw.reduce((s,x)=>s+x.pesoRealRaw, 0) || 1;
+  raw.forEach(x => {
+    x.pesoReal = (x.pesoRealRaw / sumRaw) * 100;
+    x.notaContribuida = x.pesoReal * x.dominio;
+    x.ganhoPotencial = x.pesoReal * Math.max(0, (meta / 100) - x.dominio);
+    x.ganhoPorHora = x.ganhoPotencial / Math.max(0.5, x.h);
+  });
+
+  // Atribui Camadas 1 / 2 / 3 pela curva acumulada de peso real na prova
+  const byWeight = [...raw].sort((a,b) => b.pesoReal - a.pesoReal);
+  let cum = 0;
+  const metaCover = Math.min(97, meta + 5);
+  byWeight.forEach(x => {
+    if(cum < 68) { x.camada = 1; x.metaQRec = 25; }
+    else if(cum < metaCover) { x.camada = 2; x.metaQRec = 18; }
+    else { x.camada = 3; x.metaQRec = 8; }
+    cum += x.pesoReal;
+  });
+
+  const notaProjetada = raw.reduce((s,x)=>s+x.notaContribuida, 0);
+  const gapMeta = Math.max(0, meta - notaProjetada);
+  const allTopics = raw.sort((a,b) => b.ganhoPorHora - a.ganhoPorHora || b.roi - a.roi);
+  const topNext = allTopics.filter(x => x.ganhoPotencial > 0.05).slice(0, 5);
+
+  return { allTopics, notaProjetada, meta, gapMeta, topNext, rxSt };
+}
+
+function renderRxConsolidado(){
+  const box = $('rxConsolidado');
+  if(!box) return;
+  const st = buildRaioXStats();
+  if(!st.examCount || !st.ranking.length){
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    return;
+  }
+  box.classList.remove('hidden');
+  const top15 = st.ranking.slice(0, 20);
+  box.innerHTML = `
+    <div class="card" style="border-left:4px solid var(--p)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <div>
+          <h3 style="margin:0">📊 Consolidado Multi-Provas (${st.examCount} ${st.examCount===1?'prova analisada':'provas analisadas'} · ${st.totalQ} questões)</h3>
+          <p class="disc" style="margin:4px 0 0">Ranking real dos tópicos que mais apareceram nas provas enviadas — usado automaticamente para otimizar seu Plano de Estudos.</p>
+        </div>
+        ${prof?`<button type="button" class="btn" id="btnRxOptPlan" style="margin:0;padding:9px 14px;font-size:.84rem">⚡ Otimizar meu Plano com esses dados</button>`:''}
+      </div>
+      <details ${st.examCount>=2?'open':''}>
+        <summary style="cursor:pointer;font-weight:600;font-size:.88rem;margin:8px 0">Ver Top ${top15.length} tópicos mais cobrados na prática</summary>
+        <div style="overflow-x:auto">
+          <table class="rx-tbl">
+            <thead><tr><th>#</th><th>Disciplina</th><th>Tópico</th><th>Questões</th><th>Recorrência</th><th>No Plano</th></tr></thead>
+            <tbody>
+              ${top15.map((r,i)=>`
+                <tr>
+                  <td><b>${i+1}</b></td>
+                  <td>${esc(r.disciplina)}</td>
+                  <td><b>${esc(r.topico)}</b></td>
+                  <td><span class="rx-qbadge">${r.questoes} q.</span></td>
+                  <td>${r.provas}/${st.examCount} (${r.pctProvas}%)</td>
+                  <td><span class="tag ${r.coberto?'baixa':'alta'}" style="margin:0">${r.coberto?'✅ Sim':'❌ Não'}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  `;
+  const optBtn = $('btnRxOptPlan');
+  if(optBtn) optBtn.onclick = () => {
+    prof.modo = 'auto';
+    store.set('prof', prof);
+    go('plan');
+  };
+}
+
 /* ---------- plano de estudos com checklist interativo ---------- */
 function renderPlan(){
   if(needProf('planOut')) return;
-  const ms=prof.analise.materias, tot=ms.reduce((s,m)=>s+m.peso,0)||1, H=prof.horas;
-  const rank={alta:0,media:1,baixa:2}, fd={facil:.8,medio:1,dificil:1.3};
-  // TODOS os tópicos do edital, ordenados: incidência (alta→baixa), depois peso da matéria
-  const topics=ms.flatMap(m=>m.topicos.map(t=>({m:m.nome,t:t.nome,inc:t.incidencia,peso:m.peso,
-    h:Math.max(.5,+(H*m.peso/tot*2*(fd[t.dificuldade]||1)).toFixed(1))})))
-    .sort((a,b)=>(rank[a.inc]??1)-(rank[b.inc]??1)||b.peso-a.peso);
-  const dias=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
-  const weeks=[]; let cur=null, di=0, left=H, i=0, rest=0;
-  const newWeek=()=>{cur={days:[]};weeks.push(cur);di=0};
-  const newDay=()=>{ if(di>=6) newWeek(); cur.days.push({n:dias[di++],items:[]}); left=H; };
-  newWeek(); newDay();
-  while(i<topics.length){
-    const t=topics[i]; const need=rest||t.h; const h=Math.min(need,left);
-    cur.days[cur.days.length-1].items.push({
-      m: t.m,
-      t: t.t,
-      inc: t.inc,
-      h: +h.toFixed(1),
-      k: t.m + '||' + t.t
+  const H = Math.max(1, +prof.horas || 3);
+  const meta = Math.min(100, Math.max(50, +prof.meta || 90));
+  const modo = prof.modo || 'auto';
+  const formato = prof.formato || 'ciclo';
+  const cicloN = Math.min(12, Math.max(2, +prof.cicloN || 5));
+  const dataProva = prof.dataProva || '';
+  const eng = computeStudyEngine();
+  const rxSt = eng.rxSt;
+  const allTopics = eng.allTopics;
+
+  let modeWarn = '';
+  let topics = allTopics;
+  let trimmed = [];
+
+  if(modo === 'raiox'){
+    const onlyRx = allTopics.filter(t => t.rxQ > 0);
+    if(onlyRx.length){
+      topics = onlyRx;
+      trimmed = allTopics.filter(t => t.rxQ === 0);
+    } else {
+      modeWarn = 'Você ainda não analisou nenhuma prova no Raio-X com mapeamento de tópicos. Mostrando o edital completo por enquanto.';
+    }
+  } else if(modo === 'high'){
+    topics = allTopics.filter(t => t.inc === 'alta' || t.rxQ > 0);
+    trimmed = allTopics.filter(t => !(t.inc === 'alta' || t.rxQ > 0));
+  }
+
+  // Cálculo de tempo disponível até a data da prova (se informada)
+  let daysUntil = null, availHours = null;
+  if(dataProva){
+    const diff = Math.floor((new Date(dataProva + 'T00:00:00') - new Date().setHours(0,0,0,0)) / 86400000);
+    if(diff > 0){
+      daysUntil = diff;
+      const studyDays = Math.max(1, Math.floor(diff * (6/7) * 0.85)); // seg-sab, 15% revisão final
+      availHours = +(studyDays * H).toFixed(1);
+    }
+  }
+
+  // No modo Otimizado (auto), se a data da prova não comportar tudo, enxuga os tópicos de menor ROI
+  if(modo === 'auto' && availHours !== null){
+    let accH = 0;
+    const kept = [];
+    topics.forEach(t => {
+      if(accH + t.h <= availHours || kept.length === 0){
+        kept.push(t);
+        accH += t.h;
+      } else {
+        trimmed.push(t);
+      }
     });
-    left-=h; rest=+(need-h).toFixed(2); if(rest<=0){rest=0;i++}
-    if(left<0.2&&i<topics.length) newDay();
+    topics = kept;
+  }
+
+  // Monta cronograma: Ciclo Contínuo (N matérias por vez, 1 matéria/dia de estudo) OU Semanal (Seg-Sáb)
+  const dias=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const weeks=[];
+  let activeSubjNames = [], queueSubjNames = [];
+  if(formato === 'ciclo'){
+    // Agrupa tópicos por matéria, mantendo ordem de prioridade
+    const bySubj = new Map();
+    topics.forEach(t => {
+      if(!bySubj.has(t.m)) bySubj.set(t.m, { nome: t.m, pesoTotal: 0, topics: [] });
+      const s = bySubj.get(t.m);
+      s.pesoTotal += t.ganhoPotencial || t.pesoReal || 1;
+      s.topics.push({ ...t, rem: t.h });
+    });
+    const subjQueue = [...bySubj.values()].sort((a,b) => b.pesoTotal - a.pesoTotal);
+    const active = subjQueue.splice(0, cicloN);
+    activeSubjNames = active.map(s => s.nome);
+    queueSubjNames = subjQueue.map(s => s.nome);
+
+    let sessionNum = 1;
+    let cycleNum = 1;
+    while(active.length){
+      const cycleDays = [];
+      for(let idx = 0; idx < active.length; idx++){
+        const subj = active[idx];
+        let left = H;
+        const items = [];
+        while(left >= 0.2 && subj.topics.length){
+          const curT = subj.topics[0];
+          const take = Math.min(curT.rem, left);
+          items.push({
+            m: curT.m,
+            t: curT.t,
+            inc: curT.inc,
+            h: +take.toFixed(1),
+            rxQ: curT.rxQ,
+            rxP: curT.rxP,
+            mast: curT.mast,
+            camada: curT.camada,
+            ganho: curT.ganhoPotencial,
+            metaQRec: curT.metaQRec,
+            k: curT.m + '||' + curT.t
+          });
+          left = +(left - take).toFixed(2);
+          curT.rem = +(curT.rem - take).toFixed(2);
+          if(curT.rem <= 0.05) subj.topics.shift();
+        }
+        if(items.length){
+          const totalH = +items.reduce((s,x)=>s+x.h, 0).toFixed(1);
+          cycleDays.push({
+            n: `Dia de Estudo ${sessionNum++} · ${subj.nome}`,
+            subj: subj.nome,
+            totalH,
+            items
+          });
+        }
+        if(!subj.topics.length){
+          if(subjQueue.length){
+            active[idx] = subjQueue.shift();
+          } else {
+            active.splice(idx, 1);
+            idx--;
+          }
+        }
+      }
+      if(cycleDays.length){
+        weeks.push({ title: `Ciclo ${cycleNum++} (${cycleDays.length} ${cycleDays.length===1?'dia de estudo':'dias de estudo'} · 1 matéria/dia)`, days: cycleDays });
+      }
+    }
+  } else {
+    let cur=null, di=0, left=H, i=0, rest=0;
+    const newWeek=()=>{cur={title:`Semana ${weeks.length+1}`,days:[]};weeks.push(cur);di=0};
+    const newDay=()=>{ if(di>=6) newWeek(); cur.days.push({n:dias[di++],items:[]}); left=H; };
+    if(topics.length){
+      newWeek(); newDay();
+      while(i<topics.length){
+        const t=topics[i]; const need=rest||t.h; const h=Math.min(need,left);
+        cur.days[cur.days.length-1].items.push({
+          m: t.m,
+          t: t.t,
+          inc: t.inc,
+          h: +h.toFixed(1),
+          rxQ: t.rxQ,
+          rxP: t.rxP,
+          mast: t.mast,
+          camada: t.camada,
+          ganho: t.ganhoPotencial,
+          metaQRec: t.metaQRec,
+          k: t.m + '||' + t.t
+        });
+        left-=h; rest=+(need-h).toFixed(2); if(rest<=0){rest=0;i++}
+        if(left<0.2&&i<topics.length) newDay();
+      }
+    }
   }
   const study=weeks.length;
-  const rev=Math.max(1,Math.round(study*0.15));           // semanas finais de revisão/simulados
+  const rev=Math.max(1,Math.round(study*0.15));           // ciclos/semanas finais de revisão/simulados
   
   const totalTopics = topics.length;
   const doneCount = topics.filter(t => done && done[t.m + '||' + t.t]).length;
   const donePct = totalTopics ? Math.round((doneCount / totalTopics) * 100) : 0;
+  const savedHours = +trimmed.reduce((s,t)=>s+t.h, 0).toFixed(1);
+
+  const controlsCard = `
+    <div class="card" style="margin-bottom:14px">
+      <h3 style="margin-bottom:10px">🎛️ Otimizador do Cronograma</h3>
+      <div class="row">
+        <div>
+          <label style="margin-top:0">Formato do plano</label>
+          <select id="pFmt">
+            <option value="ciclo" ${formato==='ciclo'?'selected':''}>🔄 Ciclo Contínuo (1 matéria/dia de estudo)</option>
+            <option value="semanal" ${formato==='semanal'?'selected':''}>📅 Semanal fixo (Seg a Sáb)</option>
+          </select>
+        </div>
+        <div>
+          <label style="margin-top:0">Matérias por ciclo</label>
+          <input type="number" id="pCicloN" min="2" max="12" value="${cicloN}">
+        </div>
+        <div>
+          <label style="margin-top:0">Modo de otimização</label>
+          <select id="pMode">
+            <option value="auto" ${modo==='auto'?'selected':''}>🎯 Otimizado (Provas Reais + Data/Meta)</option>
+            <option value="full" ${modo==='full'?'selected':''}>📚 Edital Completo (Meta 90%+)</option>
+            <option value="high" ${modo==='high'?'selected':''}>🔥 Enxuto (Alta incidência + Provas Reais)</option>
+            <option value="raiox" ${modo==='raiox'?'selected':''}>📊 Somente o que caiu no Raio-X</option>
+          </select>
+        </div>
+        <div>
+          <label style="margin-top:0">Data da prova (opcional)</label>
+          <input type="date" id="pDate" value="${esc(dataProva)}">
+        </div>
+        <div>
+          <label style="margin-top:0">Horas/dia</label>
+          <input type="number" id="pHoras" min="1" max="14" value="${H}">
+        </div>
+        <div>
+          <label style="margin-top:0">Meta de pontuação (%)</label>
+          <input type="number" id="pMeta" min="50" max="100" value="${meta}">
+        </div>
+      </div>
+      <p class="disc" style="margin-top:8px">
+        ${rxSt.examCount ? `✅ Usando dados reais de <b>${rxSt.examCount} ${rxSt.examCount===1?'prova':'provas'}</b> do Raio-X (${rxSt.totalQ} questões mapeadas) + seu desempenho nos simulados.` : '💡 Envie provas anteriores na aba <b>Raio-X</b> para a ordenação usar estatística real da banca.'}
+        ${daysUntil ? ` · Faltam <b>${daysUntil} dias</b> (~${availHours}h úteis de estudo).` : ''}
+      </p>
+      ${modeWarn ? `<p class="disc" style="color:var(--bad);font-weight:600">${esc(modeWarn)}</p>` : ''}
+      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button type="button" class="btn" id="btnSavePlan" style="margin:0">💾 Salvar este plano</button>
+        <button type="button" class="btn sec" id="btnPrintPlan" style="margin:0">🖨️ Salvar em PDF / Imprimir</button>
+      </div>
+    </div>
+  `;
+
+  const savedPlansCard = (planos && planos.length) ? `
+    <div class="card no-print" style="margin-bottom:14px">
+      <h3 style="margin-bottom:8px">📁 Planos Salvos (${planos.length})</h3>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${planos.map(p=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--bd)">
+            <div>
+              <b>${esc(p.nome)}</b>
+              <div class="disc" style="margin:2px 0 0">${esc(p.resumoTxt||'')} · Salvo em ${esc(p.salvoEm||'')}</div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn sec" data-load-plan="${esc(p.id)}" style="margin:0;padding:6px 10px;font-size:.8rem">📂 Carregar</button>
+              <button type="button" class="btn sec" data-del-plan="${esc(p.id)}" style="margin:0;padding:6px 10px;font-size:.8rem;color:var(--bad)" title="Remover plano salvo">✕</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  ` : '';
 
   const checkCard = `
     <div class="card" style="background:var(--soft);border-left:4px solid var(--ok);margin-bottom:14px">
@@ -428,10 +1187,29 @@ function renderPlan(){
     </div>
   `;
 
-  const weekHtml=(w,k)=>`<details ${k===0?'open':''} class="card"><summary style="cursor:pointer"><b>Semana ${k+1}</b></summary>
+  const ctxSplit = (hrs) => {
+    const dH = +(hrs*0.35).toFixed(1), lH = +(hrs*0.30).toFixed(1), jH = +(hrs*0.20).toFixed(1), qH = Math.max(0.2, +(hrs - dH - lH - jH).toFixed(1));
+    return `📖 Doutrina ${dH}h · 📜 Lei Seca ${lH}h · ⚖️ Jurisprudência ${jH}h · ✅ Questões ${qH}h`;
+  };
+
+  const cicloActiveCard = (formato === 'ciclo' && activeSubjNames.length) ? `
+    <div class="card" style="border-left:4px solid var(--p);margin-bottom:14px">
+      <h3 style="margin-bottom:6px">🔄 Ciclo Ativo (${activeSubjNames.length} matérias por vez · 1 matéria por dia de estudo)</h3>
+      <p class="disc" style="margin:0 0 8px">Se não conseguir estudar um dia, sem problema: retome do próximo <b>Dia de Estudo</b> sem atrasar o plano. Quando terminar uma matéria, a próxima da fila entra automaticamente.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:${queueSubjNames.length?'8px':'0'}">
+        ${activeSubjNames.map((n,i)=>`<span class="rx-qbadge" style="background:var(--p);color:#fff">${i+1}. ${esc(n)}</span>`).join('')}
+      </div>
+      ${queueSubjNames.length?`<div class="disc" style="margin:0"><b>Próximas na fila:</b> ${queueSubjNames.map(esc).join(' → ')}</div>`:''}
+    </div>
+  ` : '';
+
+  const weekHtml=(w,k)=>`<details ${k===0?'open':''} class="card"><summary style="cursor:pointer"><b>${esc(w.title || ('Semana '+(k+1)))}</b></summary>
     ${w.days.map(d=>`
       <div class="day">
-        <b style="display:block;margin-bottom:6px">${d.n}</b>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+          <b>${esc(d.n)}</b>
+          ${formato==='ciclo'?`<span class="disc" style="margin:0">${ctxSplit(d.totalH||H)}</span>`:''}
+        </div>
         <div style="display:flex;flex-direction:column;gap:6px">
           ${d.items.map(it=>{
             const isDone = !!(done && done[it.k]);
@@ -440,7 +1218,10 @@ function renderPlan(){
                 <label style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;margin:0">
                   <input type="checkbox" data-chk="${esc(it.k)}" ${isDone?'checked':''} style="width:18px;height:18px;cursor:pointer">
                   <span style="${isDone?'text-decoration:line-through;opacity:0.55':''}">
-                    <b>${esc(it.m)}</b> → ${esc(it.t)} <span class="tag ${it.inc}">${it.inc}</span> (${it.h}h)
+                    <b>${esc(it.m)}</b> → ${esc(it.t)} <span class="tag ${it.camada===1?'alta':(it.camada===2?'media':'baixa')}" title="Camada de profundidade">${it.camada===1?'🔥 C1':(it.camada===2?'🎯 C2':'✂️ C3')}</span>
+                    ${it.rxQ?`<span class="rx-qbadge" title="Cobrado nas provas auditadas no Raio-X">🎯 ${it.rxQ}q (${it.rxP}p)</span>`:''}
+                    ${it.mast&&it.mast.respondidas?`<span class="tag ${it.mast.status==='dominado'?'baixa':(it.mast.status==='critico'?'alta':'media')}" title="Validação no WhatsApp">${it.mast.status==='dominado'?'🟢':(it.mast.status==='critico'?'🔴':'🟡')} ${Math.round(it.mast.acertos/it.mast.respondidas*100)}% (${it.mast.respondidas}/${it.mast.meta_questoes})</span>`:''}
+                    (${it.h}h)
                   </span>
                 </label>
                 <button class="btn sec" data-estudar="${esc(it.t)}" style="padding:3px 8px;font-size:0.75rem;margin:0;border-radius:6px">Estudar</button>
@@ -450,22 +1231,103 @@ function renderPlan(){
         </div>
       </div>
     `).join('')}
-    <div class="day" style="margin-top:8px"><b>Domingo</b> — Revisão dos flashcards + simulado da semana</div></details>`;
-  const revHtml=Array.from({length:rev},(_,k)=>`<details class="card"><summary style="cursor:pointer"><b>Semana ${study+k+1} · Revisão final</b></summary>
+    ${formato==='ciclo'?'<div class="day" style="margin-top:8px"><b>Fechamento do Ciclo</b> — Revisão dos flashcards + simulado das matérias do ciclo</div>':'<div class="day" style="margin-top:8px"><b>Domingo</b> — Revisão dos flashcards + simulado da semana</div>'}</details>`;
+  const revHtml=Array.from({length:rev},(_,k)=>`<details class="card"><summary style="cursor:pointer"><b>${formato==='ciclo'?'Ciclo':'Semana'} ${study+k+1} · Revisão final</b></summary>
     <div class="day">Simulados completos da banca (${esc(prof.analise.banca||'')}), refazer questões erradas e revisar flashcards vencidos. Reforce os tópicos de maior incidência e dificuldade.</div></details>`).join('');
+  const trimmedHtml = trimmed.length ? `
+    <details class="card" style="border-left:4px solid var(--mut)">
+      <summary style="cursor:pointer"><b>✂️ Tópicos Enxugados / Fora do Corte (${trimmed.length} tópicos · ${savedHours}h economizadas)</b></summary>
+      <p class="disc" style="margin:8px 0">Tópicos de menor retorno histórico ou que ficaram fora do tempo disponível até a prova. Se sobrar tempo, estude-os como revisão rápida.</p>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        ${trimmed.map(t=>`<div class="topic"><span><b>${esc(t.m)}</b> → ${esc(t.t)} <span class="tag ${t.inc}">${t.inc}</span> (${t.h}h)</span><button data-estudar="${esc(t.t)}">Estudar</button></div>`).join('')}
+      </div>
+    </details>
+  ` : '';
   const lvl={iniciante:'Comece pelos tópicos de dificuldade fácil e incidência alta; avance gradualmente.',intermediario:'Alterne teoria e questões na mesma proporção.',avancado:'Priorize questões e simulados; use a teoria só para lacunas.'}[prof.nivel];
-  $('planOut').innerHTML=`${checkCard}
-    <div class="card"><p><b>Cobertura:</b> todos os ${topics.length} tópicos do edital em <b>${study} semanas</b> de estudo + ${rev} de revisão final (${study+rev} no total), com ${H}h/dia, de segunda a sábado.</p>
-    <p style="margin-top:6px"><b>Ordem:</b> incidência alta → média → baixa; dentro de cada nível, as matérias de maior peso primeiro.</p>
-    <p style="margin-top:6px"><b>Estratégia (${prof.nivel}):</b> ${lvl}</p>
-    <p class="disc">Se a prova for antes do fim do plano, estude só até onde der: a ordem já prioriza o que mais cai.</p></div>
-    ${weeks.map(weekHtml).join('')}${revHtml}`;
+  const totalSessoes = weeks.reduce((s,w)=>s+w.days.length, 0);
+  $('planOut').innerHTML=`${controlsCard}${savedPlansCard}${cicloActiveCard}${checkCard}
+    <div class="card"><p><b>Cobertura ativa:</b> ${topics.length} de ${allTopics.length} tópicos em <b>${formato==='ciclo'?`${study} ciclos (${totalSessoes} dias de estudo)`:`${study} semanas`}</b> + ${rev} de revisão final, com ${H}h por dia de estudo, meta de <b>${meta}%</b>.</p>
+    <p style="margin-top:6px"><b>Método contextualizado:</b> cada sessão integra <b>Doutrina + Lei Seca + Jurisprudência (STF/STJ) + Questões</b> sobre 1 matéria por vez.</p>
+    <p style="margin-top:6px"><b>Ordem de prioridade:</b> ROI calculado por incidência real nas provas do Raio-X × peso da matéria × desempenho no WhatsApp/Simulados.</p></div>
+    ${weeks.map(weekHtml).join('')}${revHtml}${trimmedHtml}`;
+
+  const savePlanCfg = () => {
+    prof.formato = $('pFmt').value;
+    prof.cicloN = Math.min(12, Math.max(2, +$('pCicloN').value || 5));
+    prof.modo = $('pMode').value;
+    prof.dataProva = $('pDate').value;
+    prof.horas = Math.max(1, +$('pHoras').value || 3);
+    prof.meta = Math.min(100, Math.max(50, +$('pMeta').value || 90));
+    store.set('prof', prof);
+    renderPlan();
+    home();
+  };
+  ['pFmt','pCicloN','pMode','pDate','pHoras','pMeta'].forEach(id => { $(id).onchange = savePlanCfg; });
+
+  $('btnSavePlan').onclick = () => {
+    const modeNames = { auto:'Otimizado', full:'Completo', high:'Enxuto', raiox:'Raio-X' };
+    const sug = `${prof.analise.cargo || 'Meu Concurso'} · ${modeNames[modo]||modo} (${topics.length} tópicos)`;
+    const nome = prompt('Nome para salvar este plano de estudos:', sug);
+    if(!nome || !nome.trim()) return;
+    const snap = {
+      id: 'pl_' + Date.now(),
+      nome: nome.trim(),
+      salvoEm: new Date().toLocaleDateString('pt-BR'),
+      resumoTxt: `${topics.length} tópicos · ${study+rev} sem. · ${H}h/dia · Meta ${meta}%${dataProva?' · Prova '+dataProva.split('-').reverse().join('/'):''}`,
+      prof: JSON.parse(JSON.stringify(prof)),
+      done: JSON.parse(JSON.stringify(done||{}))
+    };
+    planos = [snap, ...(planos||[])];
+    store.set('planos', planos);
+    renderPlan();
+    alert(`Plano "${snap.nome}" salvo com sucesso!`);
+  };
+
+  $('btnPrintPlan').onclick = () => {
+    const dets = [...$('planOut').querySelectorAll('details')];
+    const prev = dets.map(d => d.open);
+    dets.forEach(d => d.open = true);
+    window.print();
+    dets.forEach((d, idx) => d.open = prev[idx]);
+  };
+
+  $('planOut').querySelectorAll('[data-load-plan]').forEach(b => {
+    b.onclick = () => {
+      const found = (planos||[]).find(x => x.id === b.dataset.loadPlan);
+      if(!found) return;
+      if(!confirm(`Carregar o plano salvo "${found.nome}" como seu plano ativo?`)) return;
+      prof = JSON.parse(JSON.stringify(found.prof));
+      done = JSON.parse(JSON.stringify(found.done||{}));
+      store.set('prof', prof);
+      store.set('done', done);
+      renderPlan();
+      home();
+    };
+  });
+
+  $('planOut').querySelectorAll('[data-del-plan]').forEach(b => {
+    b.onclick = () => {
+      const found = (planos||[]).find(x => x.id === b.dataset.delPlan);
+      if(!found || !confirm(`Remover o plano salvo "${found.nome}"?`)) return;
+      planos = (planos||[]).filter(x => x.id !== b.dataset.delPlan);
+      store.set('planos', planos);
+      renderPlan();
+    };
+  });
 
   $('planOut').querySelectorAll('input[data-chk]').forEach(chk => {
     chk.onchange = () => {
       const k = chk.dataset.chk;
-      if (chk.checked) done[k] = true;
-      else delete done[k];
+      if (chk.checked) {
+        done[k] = true;
+        const [mat, top] = k.split('||');
+        if (mat && top) {
+          api('POST', '/api/mastery/enqueue', { materia: mat, topico: top, meta_questoes: Number(waCfg?.metaQuestoes) || 20 })
+            .then(() => loadMastery()).catch(() => {});
+        }
+      } else {
+        delete done[k];
+      }
       store.set('done', done);
       renderPlan();
       home();
@@ -480,13 +1342,145 @@ function renderPlan(){
 }
 
 /* ---------- Raio-X de Provas Reais ---------- */
+let currentRxId = null;
+
+function renderRxList(){
+  const list = $('rxList');
+  const clearAll = $('btnRxClearAll');
+  if(!Array.isArray(raiox)) raiox = defaultRaioX();
+  clearAll.classList.toggle('hidden', !raiox.length);
+  if(!raiox.length){
+    list.innerHTML = '<p class="disc" style="margin:0">Nenhuma prova salva. Envie o arquivo PDF ou TXT de uma prova abaixo para analisar.</p>';
+    renderRxConsolidado();
+    return;
+  }
+  list.innerHTML = raiox.map(item => `
+    <div class="rx-item ${currentRxId===item.id?'active':''}">
+      <button type="button" data-rx-open="${esc(item.id)}">📊 ${esc(item.label || (item.cargo + ' (' + item.banca + ')'))}</button>
+      <button type="button" class="rx-del" data-rx-del="${esc(item.id)}" title="Remover prova">✕</button>
+    </div>
+  `).join('');
+  list.querySelectorAll('[data-rx-open]').forEach(b=>{
+    b.onclick = () => {
+      const found = raiox.find(x => x.id === b.dataset.rxOpen);
+      if(found) showRaioXReport(found);
+    };
+  });
+  list.querySelectorAll('[data-rx-del]').forEach(b=>{
+    b.onclick = () => removeRaioX(b.dataset.rxDel);
+  });
+  renderRxConsolidado();
+}
+
+function removeRaioX(id){
+  raiox = (raiox||[]).filter(x => x.id !== id);
+  store.set('raiox', raiox);
+  if(currentRxId === id){
+    currentRxId = null;
+    $('rxResult').innerHTML = '';
+    $('rxResult').classList.add('hidden');
+  }
+  renderRxList();
+}
+
+function clearRxFile(){
+  $('rxFile').value = '';
+  $('btnRxClearFile').classList.add('hidden');
+  $('rxStatus').textContent = '';
+}
+
+function addBlindSpotsToPlan(rep, btn){
+  if(!prof || !prof.analise) return alert('Configure seu edital na tela Início primeiro.');
+  const mats = prof.analise.materias || (prof.analise.materias = []);
+  const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  let addedMats = 0, addedTops = 0;
+
+  // 1) Adiciona disciplinas/tópicos não cobertos vindos do mapeamento estruturado
+  (rep.disciplinas||[]).forEach(d=>{
+    const missed = (d.topicos||[]).filter(t => !t.coberto);
+    if(!missed.length) return;
+    let mat = mats.find(m => norm(m.nome) === norm(d.nome));
+    if(!mat){
+      const estPeso = Math.max(2, Math.round(((d.itens||1) / (rep.totalItens||100)) * 100));
+      mat = { nome: d.nome, peso: estPeso, topicos: [] };
+      mats.push(mat);
+      addedMats++;
+    }
+    missed.forEach(t=>{
+      const nomeTop = (t.assuntoProva && t.assuntoProva.trim()) || (t.topicoPlano && !/fora do plano/i.test(t.topicoPlano) ? t.topicoPlano.trim() : '');
+      if(!nomeTop) return;
+      if(!mat.topicos.some(x => norm(x.nome) === norm(nomeTop))){
+        mat.topicos.push({ nome: nomeTop, incidencia: 'alta', dificuldade: 'medio' });
+        addedTops++;
+      }
+    });
+  });
+
+  // 2) Fallback para relatórios antigos sem d.topicos: importa diretamente de pontosCegos
+  if(addedTops === 0 && (rep.pontosCegos||[]).length){
+    let mat = mats.find(m => norm(m.nome) === norm('Pontos Cegos de Provas Reais'));
+    if(!mat){
+      mat = { nome: 'Pontos Cegos de Provas Reais', peso: 5, topicos: [] };
+      mats.push(mat);
+      addedMats++;
+    }
+    rep.pontosCegos.forEach(p=>{
+      const clean = String(p).trim();
+      if(clean && !mat.topicos.some(x => norm(x.nome) === norm(clean))){
+        mat.topicos.push({ nome: clean, incidencia: 'alta', dificuldade: 'medio' });
+        addedTops++;
+      }
+    });
+  }
+
+  if(addedTops === 0){
+    alert('Todos os pontos cegos desta prova já estão no seu plano de estudos!');
+    return;
+  }
+  store.set('prof', prof);
+  btn.textContent = `✅ ${addedTops} tópico(s) adicionados ao plano!`;
+  btn.disabled = true;
+  if(confirm(`Adicionados ${addedTops} tópico(s)${addedMats ? ` e ${addedMats} disciplina(s)` : ''} ao seu Plano de Estudos!\n\nDeseja abrir o Plano de Estudos agora?`)){
+    go('plan');
+  }
+}
+
 function renderRaioX(){
-  if(needProf('rxResult')){ $('rxResult').classList.remove('hidden'); return; }
+  renderRxList();
 }
 
 function showRaioXReport(rep){
+  currentRxId = rep.id || null;
+  renderRxList();
   const box=$('rxResult'); box.classList.remove('hidden');
+
+  // Monta mapa questão -> tópico do plano a partir dos tópicos de cada disciplina
+  const qRows = [];
+  (rep.disciplinas||[]).forEach(d=>{
+    (d.topicos||[]).forEach(t=>{
+      const qs = Array.isArray(t.questoes) ? t.questoes : (t.questoes ? [String(t.questoes)] : []);
+      qs.forEach(q=>{
+        const qStr = String(q).trim();
+        if(!qStr) return;
+        const num = parseInt(qStr.replace(/\D+/g,''), 10);
+        qRows.push({
+          q: qStr,
+          num: isNaN(num) ? 999999 : num,
+          disciplina: d.nome || '',
+          topicoPlano: t.topicoPlano || 'Fora do plano',
+          assuntoProva: t.assuntoProva || '',
+          coberto: !!t.coberto
+        });
+      });
+    });
+  });
+  qRows.sort((a,b)=>a.num-b.num || a.q.localeCompare(b.q,'pt-BR',{numeric:true}));
+
   box.innerHTML=`
+    <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      ${rep.id?`<button type="button" class="btn sec" id="btnRxDelCurrent" style="margin:0;color:var(--bad)">🗑️ Remover esta prova</button>`:''}
+      <button type="button" class="btn sec" id="btnRxClose" style="margin:0">✕ Fechar relatório</button>
+    </div>
     <div class="stats" style="margin-bottom:16px">
       <div class="stat"><b style="color:var(--ok)">${rep.coberturaPct}%</b>Taxa de Aderência Real</div>
       <div class="stat"><b style="color:var(--p)">${rep.itensCobertos}/${rep.totalItens}</b>Questões Mapeadas</div>
@@ -498,128 +1492,223 @@ function showRaioXReport(rep){
       <p style="line-height:1.6">${esc(rep.resumo)}</p>
     </div>
     <div class="card">
-      <h3 style="margin-bottom:12px">📚 Detalhamento por Disciplina na Prova Real</h3>
+      <h3 style="margin-bottom:12px">📚 Detalhamento por Disciplina e Tópicos do Plano</h3>
       <div>
         ${(rep.disciplinas||[]).map(d=>`
-          <div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px dashed var(--bd)">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px dashed var(--bd)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;flex-wrap:wrap">
               <b>${esc(d.nome)} (${d.itens} questões)</b>
               <span class="tag ${d.pct>=90?'alta':(d.pct>=50?'media':'baixa')}">${esc(d.status||d.pct+'%')}</span>
             </div>
-            <p class="disc" style="margin-bottom:6px">${esc(d.detalhes)}</p>
+            ${d.detalhes?`<p class="disc" style="margin-bottom:6px">${esc(d.detalhes)}</p>`:''}
             <div class="bar"><i style="width:${d.pct}%"></i></div>
+            ${d.topicos&&d.topicos.length?`
+              <div class="rx-top">
+                ${d.topicos.map(t=>{
+                  const qs = Array.isArray(t.questoes) ? t.questoes : (t.questoes ? [t.questoes] : []);
+                  return `
+                    <div class="rx-top-row ${t.coberto?'hit':'miss'}">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+                        <span><b>Tópico do plano:</b> ${esc(t.topicoPlano||'Fora do plano')}</span>
+                        <span class="tag ${t.coberto?'baixa':'alta'}" style="margin:0">${t.coberto?'✅ Coberto':'❌ Fora do plano'}</span>
+                      </div>
+                      ${t.assuntoProva?`<div class="disc" style="margin:0 0 6px"><b>Na prova:</b> ${esc(t.assuntoProva)}</div>`:''}
+                      ${qs.length?`<div><span class="disc" style="margin-right:6px">Questões (${qs.length}):</span>${qs.map(q=>`<span class="rx-qbadge">${esc(/^q/i.test(String(q).trim())?String(q).trim():'Q. '+String(q).trim())}</span>`).join('')}</div>`:''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `:''}
           </div>
         `).join('')}
       </div>
     </div>
+    ${qRows.length?`
+      <div class="card">
+        <h3 style="margin-bottom:8px">🔎 Mapa: Questão da Prova × Tópico do Plano (${qRows.length} questões)</h3>
+        <div class="rx-flt" id="rxQFlt">
+          <button type="button" data-f="all" class="on">Todas (${qRows.length})</button>
+          <button type="button" data-f="hit">✅ Cobertas (${qRows.filter(x=>x.coberto).length})</button>
+          <button type="button" data-f="miss">❌ Fora do plano (${qRows.filter(x=>!x.coberto).length})</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="rx-tbl">
+            <thead>
+              <tr><th>Questão</th><th>Disciplina</th><th>Tópico do Plano</th><th>Assunto na Prova</th><th>Status</th></tr>
+            </thead>
+            <tbody id="rxQTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    `:''}
     ${rep.pontosCegos&&rep.pontosCegos.length?`
       <div class="card" style="border-left:4px solid var(--bad)">
-        <h3 style="color:var(--bad);margin-bottom:8px">⚠️ Pontos Cegos & Surpresas da Banca</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+          <h3 style="color:var(--bad);margin:0">⚠️ Pontos Cegos & Surpresas da Banca</h3>
+          ${prof?`<button type="button" class="btn" id="btnRxAddBlind" style="margin:0;padding:8px 14px;font-size:.82rem">➕ Adicionar pontos cegos ao meu plano</button>`:''}
+        </div>
         <ul style="margin:4px 0 0 20px;line-height:1.6">
           ${rep.pontosCegos.map(p=>`<li>${esc(p)}</li>`).join('')}
         </ul>
       </div>
     `:''}
   `;
+  const addBlindBtn = $('btnRxAddBlind');
+  if(addBlindBtn) addBlindBtn.onclick = () => addBlindSpotsToPlan(rep, addBlindBtn);
+  if(qRows.length){
+    const renderQRows = (flt) => {
+      const list = flt==='hit' ? qRows.filter(x=>x.coberto) : (flt==='miss' ? qRows.filter(x=>!x.coberto) : qRows);
+      $('rxQTbody').innerHTML = list.map(r=>`
+        <tr>
+          <td><span class="rx-qbadge">${esc(/^q/i.test(r.q)?r.q:'Q. '+r.q)}</span></td>
+          <td>${esc(r.disciplina)}</td>
+          <td><b>${esc(r.topicoPlano)}</b></td>
+          <td class="disc" style="margin:0">${esc(r.assuntoProva)}</td>
+          <td><span class="tag ${r.coberto?'baixa':'alta'}" style="margin:0">${r.coberto?'✅ Coberto':'❌ Fora'}</span></td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="disc">Nenhuma questão neste filtro.</td></tr>';
+    };
+    renderQRows('all');
+    $('rxQFlt').querySelectorAll('button').forEach(b=>{
+      b.onclick = () => {
+        $('rxQFlt').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
+        renderQRows(b.dataset.f);
+      };
+    });
+  }
+  const delBtn = $('btnRxDelCurrent');
+  if(delBtn) delBtn.onclick = () => removeRaioX(rep.id);
+  $('btnRxClose').onclick = () => {
+    currentRxId = null;
+    box.innerHTML = '';
+    box.classList.add('hidden');
+    renderRxList();
+  };
   box.scrollIntoView({behavior:'smooth'});
 }
 
-const rxDataSE={
-  banca:"Cebraspe",cargo:"Delegado PC/SE (2018)",totalItens:150,itensCobertos:146,coberturaPct:97.3,
-  resumo:"Confrontando a prova oficial de Sergipe com o plano de estudos, 97,3% de todas as 150 questões caíram diretamente no conteúdo priorizado. Conhecimentos Gerais teve 100% de aproveitamento (Português, Legislação da PC/SE e História/Geografia de Sergipe) e Conhecimentos Específicos cobriu 116 de 120 itens, com foco absoluto em Penal, Processo Penal, Constitucional, Extravagante, Criminologia e Medicina Legal.",
-  disciplinas:[
-    {nome:"Língua Portuguesa",itens:14,pct:100,status:"100% Coberto",detalhes:"Interpretação, crase, regência, coesão textual, reescrita de frases e sintaxe."},
-    {nome:"Legislação Específica da PC/SE",itens:10,pct:100,status:"100% Coberto",detalhes:"Estatuto Lei 2.148/77, regime remuneratório, PAD, remoção e acumulação de funções."},
-    {nome:"História e Geografia de Sergipe",itens:6,pct:100,status:"100% Coberto",detalhes:"Ocupação da capitania, cana-de-açúcar, rede urbana e metropolização de Aracaju."},
-    {nome:"Direito Penal",itens:24,pct:100,status:"100% Coberto",detalhes:"Concurso de pessoas (8 itens), homicídio e teoria da pena (5 itens), fato típico/ilicitude/culpabilidade (6 itens) e patrimônio (5 itens)."},
-    {nome:"Direito Processual Penal",itens:7,pct:100,status:"100% Coberto",detalhes:"Inquérito policial, uso de algemas (SV 11), contraditório e Lei 9.099/95."},
-    {nome:"Direito Constitucional",itens:8,pct:100,status:"100% Coberto",detalhes:"Art. 144 da CF (Segurança Pública), direitos fundamentais, legalidade penal e mandados de prisão."},
-    {nome:"Direito Civil e Empresarial",itens:15,pct:100,status:"100% Coberto",detalhes:"Responsabilidade civil, CDC, sociedade limitada, LINDB e empresário individual."},
-    {nome:"Legislação Extravagante",itens:15,pct:93,status:"93% Coberto",detalhes:"Lei de Drogas, Crime Organizado, Tortura, Desarmamento, ECA e Idoso cobertos; CTB (1 item) não priorizado."},
-    {nome:"Direito Administrativo",itens:9,pct:67,status:"67% Coberto",detalhes:"Improbidade Administrativa, Poder de Polícia e Atos cobertos; descentralização (3 itens) pendente."},
-    {nome:"Direito Ambiental",itens:8,pct:100,status:"100% Coberto",detalhes:"Crimes ambientais (Lei 9.605/98), responsabilidade da PJ, licenciamento e Art. 225 da CF."},
-    {nome:"Direito Eleitoral",itens:6,pct:100,status:"100% Coberto",detalhes:"Pesquisas eleitorais e captação ilícita de sufrágio (art. 41-A da Lei 9.504/97)."},
-    {nome:"Direito Tributário",itens:6,pct:100,status:"100% Coberto",detalhes:"Simples Nacional, CND e Crimes contra a Ordem Tributária (Lei 8.137/90)."},
-    {nome:"Criminologia",itens:12,pct:100,status:"100% Coberto",detalhes:"Conceito, métodos, teorias sociológicas de consenso e conflito, prevenção e vitimologia/cifra negra."},
-    {nome:"Medicina Legal",itens:10,pct:100,status:"100% Coberto",detalhes:"Sinal de Benassi, câmara de mina, eletroplessão, tanatologia (rigidez/comoriência) e asfixiologia."}
-  ],
-  pontosCegos:[
-    "Descentralização e Desconcentração Administrativa (3 itens) - Assuntos da parte teórica de órgãos administrativos.",
-    "Crimes de Trânsito / CTB (1 item) - Omissão de socorro no Código de Trânsito Brasileiro."
-  ]
-};
+function defaultRaioX(){
+  return [
+    {
+      id:"preset_pc_se_2018",
+      label:"PC/SE 2018 (Cebraspe · 150 itens)",
+      banca:"Cebraspe",cargo:"Delegado PC/SE (2018)",totalItens:150,itensCobertos:146,coberturaPct:97.3,
+      resumo:"Confrontando a prova oficial de Sergipe com o plano de estudos, 97,3% de todas as 150 questões caíram diretamente no conteúdo priorizado. Conhecimentos Gerais teve 100% de aproveitamento (Português, Legislação da PC/SE e História/Geografia de Sergipe) e Conhecimentos Específicos cobriu 116 de 120 itens, com foco absoluto em Penal, Processo Penal, Constitucional, Extravagante, Criminologia e Medicina Legal.",
+      disciplinas:[
+        {nome:"Língua Portuguesa",itens:14,pct:100,status:"100% Coberto",detalhes:"Interpretação, crase, regência, coesão textual, reescrita de frases e sintaxe."},
+        {nome:"Legislação Específica da PC/SE",itens:10,pct:100,status:"100% Coberto",detalhes:"Estatuto Lei 2.148/77, regime remuneratório, PAD, remoção e acumulação de funções."},
+        {nome:"História e Geografia de Sergipe",itens:6,pct:100,status:"100% Coberto",detalhes:"Ocupação da capitania, cana-de-açúcar, rede urbana e metropolização de Aracaju."},
+        {nome:"Direito Penal",itens:24,pct:100,status:"100% Coberto",detalhes:"Concurso de pessoas (8 itens), homicídio e teoria da pena (5 itens), fato típico/ilicitude/culpabilidade (6 itens) e patrimônio (5 itens)."},
+        {nome:"Direito Processual Penal",itens:7,pct:100,status:"100% Coberto",detalhes:"Inquérito policial, uso de algemas (SV 11), contraditório e Lei 9.099/95."},
+        {nome:"Direito Constitucional",itens:8,pct:100,status:"100% Coberto",detalhes:"Art. 144 da CF (Segurança Pública), direitos fundamentais, legalidade penal e mandados de prisão."},
+        {nome:"Direito Civil e Empresarial",itens:15,pct:100,status:"100% Coberto",detalhes:"Responsabilidade civil, CDC, sociedade limitada, LINDB e empresário individual."},
+        {nome:"Legislação Extravagante",itens:15,pct:93,status:"93% Coberto",detalhes:"Lei de Drogas, Crime Organizado, Tortura, Desarmamento, ECA e Idoso cobertos; CTB (1 item) não priorizado."},
+        {nome:"Direito Administrativo",itens:9,pct:67,status:"67% Coberto",detalhes:"Improbidade Administrativa, Poder de Polícia e Atos cobertos; descentralização (3 itens) pendente."},
+        {nome:"Direito Ambiental",itens:8,pct:100,status:"100% Coberto",detalhes:"Crimes ambientais (Lei 9.605/98), responsabilidade da PJ, licenciamento e Art. 225 da CF."},
+        {nome:"Direito Eleitoral",itens:6,pct:100,status:"100% Coberto",detalhes:"Pesquisas eleitorais e captação ilícita de sufrágio (art. 41-A da Lei 9.504/97)."},
+        {nome:"Direito Tributário",itens:6,pct:100,status:"100% Coberto",detalhes:"Simples Nacional, CND e Crimes contra a Ordem Tributária (Lei 8.137/90)."},
+        {nome:"Criminologia",itens:12,pct:100,status:"100% Coberto",detalhes:"Conceito, métodos, teorias sociológicas de consenso e conflito, prevenção e vitimologia/cifra negra."},
+        {nome:"Medicina Legal",itens:10,pct:100,status:"100% Coberto",detalhes:"Sinal de Benassi, câmara de mina, eletroplessão, tanatologia (rigidez/comoriência) e asfixiologia."}
+      ],
+      pontosCegos:[
+        "Descentralização e Desconcentração Administrativa (3 itens) - Assuntos da parte teórica de órgãos administrativos.",
+        "Crimes de Trânsito / CTB (1 item) - Omissão de socorro no Código de Trânsito Brasileiro."
+      ]
+    },
+    {
+      id:"preset_pc_al_2022",
+      label:"PC/AL 2022 (Cebraspe · 120 itens)",
+      banca:"Cebraspe",cargo:"Delegado PC/AL (2022)",totalItens:120,itensCobertos:93,coberturaPct:77.5,
+      resumo:"Confrontando com a prova mais recente de Alagoas, o Núcleo Duro de Delegado (Penal, Processo Penal, Constitucional, Civil e Medicina Legal) teve 100% de aderência. A diferença de 22,5% ocorreu por 10 itens de Informática (exclusivos do edital de AL) e 14 itens de Licitações/PPPs em Direito Administrativo.",
+      disciplinas:[
+        {nome:"Língua Portuguesa",itens:20,pct:100,status:"100% Coberto",detalhes:"Interpretação e compreensão (13 itens), reescrita, sintaxe, concordância, crase e regência."},
+        {nome:"Direito Penal",itens:12,pct:100,status:"100% Coberto",detalhes:"Feminicídio e motivo torpe (STJ), furto, receptação, escusas absolutórias, tentativa e erro de proibição."},
+        {nome:"Direito Processual Penal",itens:12,pct:100,status:"100% Coberto",detalhes:"Inquérito policial, requisição de dados pelo delegado, cadeia de custódia, provas ilícitas e prisão temporária."},
+        {nome:"Direito Constitucional",itens:14,pct:100,status:"100% Coberto",detalhes:"Controle de constitucionalidade (ADC), constituição dirigente, direitos fundamentais, fidelidade partidária e foro."},
+        {nome:"Direito Civil",itens:14,pct:100,status:"100% Coberto",detalhes:"Negócio jurídico, simulação, dano moral, prescrição/decadência e responsabilidade civil objetiva."},
+        {nome:"Medicina Legal",itens:12,pct:100,status:"100% Coberto",detalhes:"Vucetich, lesões por armas de fogo (Werkgaertner), tanatologia (fauna cadavérica), eletroplessão e queimaduras."},
+        {nome:"Legislação Extravagante",itens:8,pct:87.5,status:"87,5% Coberto",detalhes:"Tráfico de drogas, organizações criminosas, tortura, Maria da Penha e idoso cobertos; software (1 item) pendente."},
+        {nome:"Direito Administrativo (Licitações/PPPs)",itens:14,pct:0,status:"0% Coberto",detalhes:"Pregão (Lei 10.520), Parcerias Público-Privadas (Lei 11.079), Concessões (Lei 8.987) e Lei 9.784."},
+        {nome:"Noções de Informática",itens:10,pct:0,status:"0% Coberto",detalhes:"Windows 10/11, Office 365, redes, nuvem e segurança da informação exigidos em AL (ausentes no edital de SE)."}
+      ],
+      pontosCegos:[
+        "Noções de Informática (10 itens) - Cobrança específica do edital da PC/AL em Conhecimentos Gerais.",
+        "Licitações, Concessões e PPPs (14 itens) - O Cebraspe cobrou forte contratos e parcerias em AL.",
+        "Legislação da PC/AL (2 itens) - Estatuto e organização policial de Alagoas."
+      ]
+    }
+  ];
+}
 
-const rxDataAL={
-  banca:"Cebraspe",cargo:"Delegado PC/AL (2022)",totalItens:120,itensCobertos:93,coberturaPct:77.5,
-  resumo:"Confrontando com a prova mais recente de Alagoas, o Núcleo Duro de Delegado (Penal, Processo Penal, Constitucional, Civil e Medicina Legal) teve 100% de aderência. A diferença de 22,5% ocorreu por 10 itens de Informática (exclusivos do edital de AL) e 14 itens de Licitações/PPPs em Direito Administrativo.",
-  disciplinas:[
-    {nome:"Língua Portuguesa",itens:20,pct:100,status:"100% Coberto",detalhes:"Interpretação e compreensão (13 itens), reescrita, sintaxe, concordância, crase e regência."},
-    {nome:"Direito Penal",itens:12,pct:100,status:"100% Coberto",detalhes:"Feminicídio e motivo torpe (STJ), furto, receptação, escusas absolutórias, tentativa e erro de proibição."},
-    {nome:"Direito Processual Penal",itens:12,pct:100,status:"100% Coberto",detalhes:"Inquérito policial, requisição de dados pelo delegado, cadeia de custódia, provas ilícitas e prisão temporária."},
-    {nome:"Direito Constitucional",itens:14,pct:100,status:"100% Coberto",detalhes:"Controle de constitucionalidade (ADC), constituição dirigente, direitos fundamentais, fidelidade partidária e foro."},
-    {nome:"Direito Civil",itens:14,pct:100,status:"100% Coberto",detalhes:"Negócio jurídico, simulação, dano moral, prescrição/decadência e responsabilidade civil objetiva."},
-    {nome:"Medicina Legal",itens:12,pct:100,status:"100% Coberto",detalhes:"Vucetich, lesões por armas de fogo (Werkgaertner), tanatologia (fauna cadavérica), eletroplessão e queimaduras."},
-    {nome:"Legislação Extravagante",itens:8,pct:87.5,status:"87,5% Coberto",detalhes:"Tráfico de drogas, organizações criminosas, tortura, Maria da Penha e idoso cobertos; software (1 item) pendente."},
-    {nome:"Direito Administrativo (Licitações/PPPs)",itens:14,pct:0,status:"0% Coberto",detalhes:"Pregão (Lei 10.520), Parcerias Público-Privadas (Lei 11.079), Concessões (Lei 8.987) e Lei 9.784."},
-    {nome:"Noções de Informática",itens:10,pct:0,status:"0% Coberto",detalhes:"Windows 10/11, Office 365, redes, nuvem e segurança da informação exigidos em AL (ausentes no edital de SE)."}
-  ],
-  pontosCegos:[
-    "Noções de Informática (10 itens) - Cobrança específica do edital da PC/AL em Conhecimentos Gerais.",
-    "Licitações, Concessões e PPPs (14 itens) - O Cebraspe cobrou forte contratos e parcerias em AL.",
-    "Legislação da PC/AL (2 itens) - Estatuto e organização policial de Alagoas."
-  ]
+$('rxFile').onchange = () => {
+  const hasFile = !!$('rxFile').files.length;
+  $('btnRxClearFile').classList.toggle('hidden', !hasFile);
+  if(hasFile) $('rxStatus').textContent = '';
 };
-
-$('btnRxSE').onclick=()=>showRaioXReport(rxDataSE);
-$('btnRxAL').onclick=()=>showRaioXReport(rxDataAL);
+$('btnRxClearFile').onclick = clearRxFile;
+$('btnRxClearAll').onclick = () => {
+  if(!confirm('Remover todas as provas salvas?')) return;
+  raiox = [];
+  store.set('raiox', raiox);
+  currentRxId = null;
+  $('rxResult').innerHTML = '';
+  $('rxResult').classList.add('hidden');
+  renderRxList();
+};
 
 $('btnRxCustom').onclick=e=>run(e.target,async()=>{
-  const f=$('rxFile').files[0];
-  if(!f) throw new Error('Selecione o arquivo PDF de uma prova anterior.');
-  $('rxStatus').textContent='Lendo caderno de prova oficial...';
-  const txt=(await readFile(f)).slice(0,300000);
-  if(txt.length<50) throw new Error('Não foi possível extrair o texto da prova.');
-  $('rxStatus').textContent='Auditando questões da prova com o seu plano de estudos via IA...';
-  
-  const planoTxt=(prof?.analise?.materias||[]).map(m=>`${m.nome} (peso: ${m.peso}%, tópicos: ${m.topicos.map(t=>t.nome).join(', ')})`).join('\n');
-  const rep=await ai(`Você é um auditor e examinador sênior de concursos públicos.
-Analise o caderno de prova oficial abaixo e compare-o diretamente com o plano de estudos do aluno.
-
-PLANO DE ESTUDOS DO ALUNO:
-${planoTxt||'Disciplinas jurídicas e gerais de concurso público.'}
-
-CADERNO DE PROVA OFICIAL:
-${txt}
-
-Responda ESTRITAMENTE em formato JSON:
-{
-  "banca": "Nome da Banca",
-  "cargo": "Nome do Cargo",
-  "totalItens": 120,
-  "itensCobertos": 100,
-  "coberturaPct": 83.3,
-  "resumo": "Veredito da aderência do plano à prova...",
-  "disciplinas": [
-    {
-      "nome": "Nome da Matéria",
-      "itens": 15,
-      "pct": 100,
-      "status": "100% Coberto",
-      "detalhes": "Assuntos cobrados na prova..."
+  const files=[...$('rxFile').files];
+  if(!files.length) throw new Error('Selecione ao menos um arquivo PDF ou TXT de prova anterior.');
+  try{
+    let lastEntry = null;
+    for(let idx=0; idx<files.length; idx++){
+      const pref = files.length > 1 ? `[${idx+1}/${files.length}] ` : '';
+      const entry = await auditExamFile(files[idx], $('rxStatus'), pref);
+      raiox = [entry, ...(raiox||[])];
+      store.set('raiox', raiox);
+      lastEntry = entry;
+      renderRxList();
     }
-  ],
-  "pontosCegos": [
-    "Tópicos ou disciplinas cobrados na prova que não estavam previstos no plano inicial"
-  ]
-}`,true);
-  $('rxStatus').textContent='';
-  showRaioXReport(rep);
+    clearRxFile();
+    if(lastEntry) showRaioXReport(lastEntry);
+  } finally {
+    $('rxStatus').textContent='';
+  }
 });
 
-/* ---------- guia de estudo ---------- */
+/* ---------- guia de estudo cirúrgico (com DNA real do Raio-X + Camada) ---------- */
 $('bGuide').onclick=e=>run(e.target,async()=>{
-  const ctx=prof?`Concurso: ${prof.analise.cargo}, banca ${prof.analise.banca}, nível do aluno: ${prof.nivel}. `:'';
-  $('gOut').textContent=await ai(`${ctx}Crie um guia de estudo objetivo e lógico, em português, sobre "${$('gIn').value}": conceitos essenciais, o que a banca mais cobra, pegadinhas comuns e um mini-checklist final. Seja correto; se não tiver certeza de algo, diga.`);
+  const topicName = $('gIn').value.trim();
+  if(!topicName) throw new Error('Digite ou escolha um tópico primeiro.');
+  const ctx=prof?`Concurso: ${prof.analise.cargo}, banca ${prof.analise.banca}, nível do aluno: ${prof.nivel}, meta: ${prof.meta||90}%. `:'';
+  const eng = computeStudyEngine();
+  const match = eng.allTopics.find(x => normTxt(x.t) === normTxt(topicName))
+    || eng.allTopics.find(x => normTxt(x.t).includes(normTxt(topicName)) || normTxt(topicName).includes(normTxt(x.t)));
+  let extra = '';
+  if(match){
+    const depth = match.camada===1
+      ? 'CAMADA 1 (Núcleo Duro): aprofunde teoria, letra de lei, súmulas/jurisprudência STF/STJ e pegadinhas.'
+      : (match.camada===2
+        ? 'CAMADA 2 (Fechamento de Meta 90%): seja cirúrgico, foque exatamente nos artigos, súmulas e cobranças da banca.'
+        : 'CAMADA 3 (Cauda Longa): faça um resumo relâmpago super enxuto só com os pontos essenciais de prova.');
+    extra += `\nProfundidade recomendada: ${depth}`;
+    if(match.dna && match.dna.length){
+      extra += `\nDNA REAL DAS PROVAS ANTERIORES AUDITADAS NO RAIO-X (${match.rxQ} questões em ${match.rxP} prova(s)):\n- ${match.dna.join('\n- ')}\nPRIORIZE explicar e blindar o aluno exatamente nesses pontos cobrados nas provas reais!`;
+    }
+    if(match.mast && match.mast.respondidas){
+      const pct = Math.round((match.mast.acertos / match.mast.respondidas) * 100);
+      extra += `\nDesempenho real do aluno neste tópico (WhatsApp): ${pct}% (${match.mast.acertos}/${match.mast.respondidas} questões).`;
+    }
+  }
+  $('gOut').textContent=await ai(`${ctx}${extra}
+
+Crie um GUIA DE ESTUDO CONTEXTUALIZADO, objetivo e de alto nível, em português, sobre "${topicName}", integrando obrigatoriamente os 3 pilares de forma conectada:
+1. 📜 LEI SECA APLICÁVEL: cite os artigos, parágrafos, incisos e exceções exatos da legislação pertinente (destacando termos que a banca costuma trocar).
+2. 📖 DOUTRINA ESSENCIAL CONTEXTUALIZADA: explique os conceitos, classificações e correntes majoritárias conectados diretamente aos artigos citados acima (não soltos).
+3. ⚖️ JURISPRUDÊNCIA DECISIVA (STF/STJ): súmulas, súmulas vinculantes e entendimentos recentes dos Tribunais Superiores ligados a este tema.
+4. 🧩 ESTUDO CONTEXTUALIZADO (CASO PRÁTICO): um cenário concreto mostrando como Lei + Doutrina + Jurisprudência se aplicam juntos na prática (estilo questão de Delegado/carreira jurídica).
+5. 🎯 PEGADINHAS DA BANCA & CHECKLIST FINAL: erros clássicos em prova + mini-checklist do que dominar para acertar 90%+.
+Seja rigorosamente correto; se não tiver certeza de algum número de artigo ou súmula, diga explicitamente.`);
   $('gOut').classList.remove('hidden');
 });
 
@@ -763,6 +1852,233 @@ Professor TutoriAI:`;
     w.textContent=r; hist.push('Professor: '+r);
   }catch(err){w.textContent='⚠ '+err.message}
 };
+
+/* ---------- WhatsApp & Validação por Tópico ---------- */
+let waPollTimer = null;
+let waHistory = [];
+let waHistFilter = 'all';
+
+async function loadMastery(){
+  try{
+    masteryList = await api('GET', '/api/mastery');
+  }catch{ masteryList = []; }
+}
+
+async function loadWaHistory(){
+  try{
+    waHistory = await api('GET', '/api/wa/history');
+  }catch{ waHistory = []; }
+}
+
+function renderWaHistory(){
+  const box = $('waHistoryList');
+  if(!box) return;
+  const errCount = waHistory.filter(x => !x.acertou).length;
+  const okCount = waHistory.filter(x => x.acertou).length;
+  const fltBox = $('waHistFlt');
+  if(fltBox){
+    const btns = fltBox.querySelectorAll('button');
+    if(btns[0]) btns[0].textContent = `Todas (${waHistory.length})`;
+    if(btns[1]) btns[1].textContent = `❌ Caderno de Erros (${errCount})`;
+    if(btns[2]) btns[2].textContent = `✅ Acertos (${okCount})`;
+    btns.forEach(b => {
+      b.classList.toggle('on', b.dataset.f === waHistFilter);
+      b.onclick = () => { waHistFilter = b.dataset.f; renderWaHistory(); };
+    });
+  }
+  const list = waHistFilter === 'err' ? waHistory.filter(x => !x.acertou) : (waHistFilter === 'ok' ? waHistory.filter(x => x.acertou) : waHistory);
+  if(!list.length){
+    box.innerHTML = `<p class="disc" style="margin:0">${waHistory.length ? 'Nenhuma questão neste filtro.' : 'Nenhuma questão respondida no WhatsApp ainda.'}</p>`;
+    return;
+  }
+  const letters = ['A','B','C','D','E'];
+  box.innerHTML = list.map(q => {
+    const alts = q.alternativas || [];
+    const isCE = alts.length === 2 && /certo/i.test(alts[0]) && /errado/i.test(alts[1]);
+    const lbl = i => isCE ? (i===0?'C (Certo)':'E (Errado)') : (letters[i] || String(i+1));
+    return `
+      <details class="rx-top-row ${q.acertou?'hit':'miss'}" style="margin-bottom:8px">
+        <summary style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span>
+            <span class="tag ${q.acertou?'baixa':'alta'}" style="margin:0 6px 0 0">${q.acertou?'✅ Acertou':'❌ Errou'}</span>
+            <b>${esc(q.materia)}</b> → ${esc(q.topico)}
+          </span>
+          <span class="disc" style="margin:0">Você: <b>${lbl(q.resposta_usuario)}</b> · Gabarito: <b>${lbl(q.correta)}</b> · ${esc(String(q.respondido_em||'').slice(0,16))}</span>
+        </summary>
+        <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd)">
+          <p style="white-space:pre-wrap;line-height:1.5;margin-bottom:8px">${esc(q.enunciado)}</p>
+          <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px">
+            ${alts.map((a,i)=>{
+              const isRight = i === q.correta;
+              const isUser = i === q.resposta_usuario;
+              const bg = isRight ? '#16a34a26' : (isUser && !isRight ? '#dc262626' : 'var(--card)');
+              const bd = isRight ? 'var(--ok)' : (isUser && !isRight ? 'var(--bad)' : 'var(--bd)');
+              return `<div style="padding:6px 9px;border-radius:6px;background:${bg};border:1px solid ${bd};font-size:.84rem"><b>${lbl(i)})</b> ${esc(a)} ${isRight?'<b>✅ Gabarito</b>':''} ${isUser && !isRight?'<b>← Sua resposta</b>':''}</div>`;
+            }).join('')}
+          </div>
+          ${q.explicacao?`<p class="disc" style="margin:0 0 8px;color:var(--tx)"><b>💡 Comentário:</b> ${esc(q.explicacao)}</p>`:''}
+          <button type="button" class="btn sec" data-del-hist="${q.id}" style="margin:0;padding:4px 9px;font-size:.76rem;color:var(--bad)">✕ Remover do histórico</button>
+        </div>
+      </details>
+    `;
+  }).join('');
+  box.querySelectorAll('[data-del-hist]').forEach(b => {
+    b.onclick = async () => {
+      await api('DELETE', '/api/wa/history/' + b.dataset.delHist);
+      await loadWaHistory(); renderWaHistory();
+    };
+  });
+}
+
+function renderMasteryList(){
+  const box = $('waMasteryList');
+  if(!box) return;
+  if(!masteryList || !masteryList.length){
+    box.innerHTML = '<p class="disc" style="margin:0">Nenhum tópico na fila ainda. Marque a caixinha de qualquer tópico no <b>Plano de estudos</b> que ele entrará automaticamente aqui para validação no WhatsApp!</p>';
+    return;
+  }
+  const metaPct = Number(waCfg?.metaPct) || 90;
+  box.innerHTML = masteryList.map(m => {
+    const pct = m.respondidas ? Math.round((m.acertos / m.respondidas) * 100) : 0;
+    const prog = Math.min(100, Math.round((m.respondidas / Math.max(1, m.meta_questoes)) * 100));
+    const stInfo = {
+      dominado: { lbl: `🟢 Dominado (${pct}%)`, cls: 'baixa' },
+      reforco:  { lbl: `🟡 Reforço (${pct}%)`, cls: 'media' },
+      critico:  { lbl: `🔴 Crítico (${pct}%)`, cls: 'alta' },
+      em_validacao: { lbl: `🔵 Validando (${m.respondidas?pct+'%':'0%'})`, cls: 'media' }
+    }[m.status] || { lbl: '🔵 Validando', cls: 'media' };
+    return `
+      <div style="padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--bd);margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+          <div>
+            <b>${esc(m.materia)}</b> → ${esc(m.topico)}
+            <span class="tag ${stInfo.cls}">${stInfo.lbl}</span>
+            ${!m.ativo?'<span class="tag alta">⏸️ Pausado</span>':''}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn sec" data-wa-send="${m.id}" style="margin:0;padding:5px 9px;font-size:.78rem">📤 Enviar agora</button>
+            <button type="button" class="btn sec" data-wa-tog="${m.id}" data-ativo="${m.ativo?1:0}" style="margin:0;padding:5px 9px;font-size:.78rem">${m.ativo?'⏸️ Pausar':'▶️ Ativar'}</button>
+            <button type="button" class="btn sec" data-wa-rst="${m.id}" style="margin:0;padding:5px 9px;font-size:.78rem" title="Zerar contagem">🔄</button>
+            <button type="button" class="btn sec" data-wa-del="${m.id}" style="margin:0;padding:5px 9px;font-size:.78rem;color:var(--bad)" title="Remover da fila">✕</button>
+          </div>
+        </div>
+        <div class="disc" style="margin:0 0 6px">${m.respondidas}/${m.meta_questoes} questões respondidas · ${m.acertos} acertos (meta: ${metaPct}%)</div>
+        <div class="bar"><i style="width:${prog}%;background:${m.status==='dominado'?'var(--ok)':(m.status==='critico'?'var(--bad)':'var(--p)')}"></i></div>
+      </div>
+    `;
+  }).join('');
+
+  box.querySelectorAll('[data-wa-send]').forEach(b => {
+    b.onclick = () => run(b, async () => {
+      const m = masteryList.find(x => x.id === Number(b.dataset.waSend));
+      if(!m) return;
+      await api('POST', '/api/wa/send-now', { materia: m.materia, topico: m.topico });
+      $('waMsg').textContent = `✅ Questão de "${m.topico}" enviada para seu WhatsApp!`;
+    });
+  });
+  box.querySelectorAll('[data-wa-tog]').forEach(b => {
+    b.onclick = async () => {
+      await api('POST', '/api/mastery/toggle', { id: Number(b.dataset.waTog), ativo: b.dataset.ativo !== '1' });
+      await loadMastery(); renderMasteryList();
+    };
+  });
+  box.querySelectorAll('[data-wa-rst]').forEach(b => {
+    b.onclick = async () => {
+      if(!confirm('Zerar as questões respondidas deste tópico?')) return;
+      await api('POST', '/api/mastery/reset', { id: Number(b.dataset.waRst) });
+      await loadMastery(); renderMasteryList();
+    };
+  });
+  box.querySelectorAll('[data-wa-del]').forEach(b => {
+    b.onclick = async () => {
+      await api('DELETE', '/api/mastery/' + b.dataset.waDel);
+      await loadMastery(); renderMasteryList();
+    };
+  });
+}
+
+async function pollWaStatus(){
+  try{
+    const st = await api('GET', '/api/wa/status');
+    const lbl = $('waConnStatus'), qrBox = $('waQrBox'), qrImg = $('waQrImg');
+    const bConn = $('btnWaConn'), bDisc = $('btnWaDisc');
+    if(st.status === 'connected'){
+      lbl.textContent = `🟢 Conectado${st.phone ? ' (' + st.phone + ')' : ''}`;
+      lbl.style.color = 'var(--ok)';
+      qrBox.classList.add('hidden');
+      bConn.classList.add('hidden');
+      bDisc.classList.remove('hidden');
+      clearInterval(waPollTimer); waPollTimer = null;
+    } else if(st.status === 'qr' && st.qrDataUrl){
+      lbl.textContent = '🟡 Escaneie o QR Code abaixo no seu WhatsApp...';
+      lbl.style.color = 'var(--p)';
+      qrImg.src = st.qrDataUrl;
+      qrBox.classList.remove('hidden');
+      bConn.classList.add('hidden');
+      bDisc.classList.remove('hidden');
+    } else if(st.status === 'connecting'){
+      lbl.textContent = '🟡 Gerando QR Code / conectando...';
+      lbl.style.color = 'var(--p)';
+      qrBox.classList.add('hidden');
+      bConn.classList.add('hidden');
+      bDisc.classList.remove('hidden');
+    } else {
+      lbl.textContent = st.lastError ? `⚪ Desconectado — ${st.lastError}` : '⚪ Desconectado';
+      lbl.style.color = 'var(--mut)';
+      qrBox.classList.add('hidden');
+      bConn.classList.remove('hidden');
+      bDisc.classList.add('hidden');
+      clearInterval(waPollTimer); waPollTimer = null;
+    }
+  }catch(e){
+    $('waConnStatus').textContent = '⚠️ ' + e.message;
+  }
+}
+
+async function renderWa(){
+  waCfg = waCfg || { enabled: true, phone: '', startHour: 8, endHour: 21, intervalMin: 30, metaQuestoes: 20, metaPct: 90 };
+  $('waEnabled').value = waCfg.enabled === false ? '0' : '1';
+  $('waPhone').value = waCfg.phone || '';
+  $('waMetaQ').value = waCfg.metaQuestoes || 20;
+  $('waMetaPct').value = waCfg.metaPct || 90;
+  $('waInterval').value = waCfg.intervalMin || 30;
+  $('waStartH').value = waCfg.startHour ?? 8;
+  $('waEndH').value = waCfg.endHour ?? 21;
+  await Promise.all([pollWaStatus(), loadMastery(), loadWaHistory()]);
+  renderMasteryList();
+  renderWaHistory();
+}
+
+$('btnWaConn').onclick = e => run(e.target, async () => {
+  await api('POST', '/api/wa/connect');
+  await pollWaStatus();
+  if(!waPollTimer) waPollTimer = setInterval(pollWaStatus, 2500);
+});
+$('btnWaDisc').onclick = e => run(e.target, async () => {
+  const clear = confirm('Desconectar e apagar a sessão salva do WhatsApp?');
+  await api('POST', '/api/wa/disconnect', { clearAuth: clear });
+  await pollWaStatus();
+});
+$('btnWaSave').onclick = () => {
+  waCfg = {
+    enabled: $('waEnabled').value === '1',
+    phone: $('waPhone').value.trim(),
+    metaQuestoes: Math.min(100, Math.max(5, Number($('waMetaQ').value) || 20)),
+    metaPct: Math.min(100, Math.max(50, Number($('waMetaPct').value) || 90)),
+    intervalMin: Math.min(480, Math.max(5, Number($('waInterval').value) || 30)),
+    startHour: Math.min(23, Math.max(0, Number($('waStartH').value) || 8)),
+    endHour: Math.min(24, Math.max(1, Number($('waEndH').value) || 21))
+  };
+  store.set('wa', waCfg);
+  $('waMsg').textContent = '✅ Configurações do WhatsApp salvas!';
+};
+$('btnWaTest').onclick = e => run(e.target, async () => {
+  $('waMsg').textContent = 'Gerando questão com IA e enviando para seu WhatsApp...';
+  const r = await api('POST', '/api/wa/send-now', {});
+  $('waMsg').textContent = `✅ Questão de "${r.topico}" (${r.materia}) enviada! Responda lá no WhatsApp.`;
+  await loadMastery(); renderMasteryList();
+});
+$('btnWaRefresh').onclick = async () => { await Promise.all([loadMastery(), loadWaHistory()]); renderMasteryList(); renderWaHistory(); };
 
 /* ---------- config ---------- */
 $('bSaveCfg').onclick=()=>{cfg={key:$('key').value.trim(),model:$('model').value.trim()||'gemini-3.5-flash-lite'};store.set('cfg',cfg);alert('Salvo!')};
